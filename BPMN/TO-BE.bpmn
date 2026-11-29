@@ -16,33 +16,33 @@
         <design:stencilsuperid><![CDATA[Task]]></design:stencilsuperid>
       </extensionElements>
     </userTask>
-    <userTask id="FormTask_21" name="Identificar cumpleaños de mascotas y fechas especiales" flowable:assignee="${initiator}" flowable:formFieldValidation="false">
+    <userTask id="FormTask_21" name="Identificar oportunidad de campaña para el cliente" flowable:assignee="${initiator}" flowable:formFieldValidation="false">
       <extensionElements>
         <flowable:task-candidates-type><![CDATA[all]]></flowable:task-candidates-type>
         <design:stencilid><![CDATA[FormTask]]></design:stencilid>
         <design:stencilsuperid><![CDATA[Task]]></design:stencilsuperid>
       </extensionElements>
     </userTask>
-    <serviceTask id="FormTask_23" name="Seleccionar clientes para la campaña" flowable:type="external-worker" flowable:topic="seleccionar-clientes-campana" flowable:exclusive="false">
+    <serviceTask id="FormTask_23" name="Validar cliente elegible y alergias" flowable:type="external-worker" flowable:topic="seleccionar-clientes-campana" flowable:exclusive="false">
       <extensionElements>
         <design:stencilid><![CDATA[ExternalWorkerTask]]></design:stencilid>
         <design:stencilsuperid><![CDATA[Task]]></design:stencilsuperid>
       </extensionElements>
     </serviceTask>
-    <exclusiveGateway id="ExclusiveGateway_Campana_Clientes" name="¿Hay clientes elegibles?">
+    <exclusiveGateway id="ExclusiveGateway_Campana_Clientes" name="¿Cliente elegible?">
       <extensionElements>
         <design:stencilid><![CDATA[Exclusive_Databased_Gateway]]></design:stencilid>
         <design:display_ref_in_diagram><![CDATA[true]]></design:display_ref_in_diagram>
       </extensionElements>
     </exclusiveGateway>
-    <userTask id="FormTask_25" name="Preparar y enviar promociones" flowable:assignee="${initiator}" flowable:formFieldValidation="false">
+    <userTask id="FormTask_25" name="Preparar y enviar promoción al cliente" flowable:assignee="${initiator}" flowable:formFieldValidation="false">
       <extensionElements>
         <flowable:task-candidates-type><![CDATA[all]]></flowable:task-candidates-type>
         <design:stencilid><![CDATA[FormTask]]></design:stencilid>
         <design:stencilsuperid><![CDATA[Task]]></design:stencilsuperid>
       </extensionElements>
     </userTask>
-    <serviceTask id="FormTask_29" name="Realizar seguimiento de la campaña" flowable:type="external-worker" flowable:topic="registrar-seguimiento-campana" flowable:exclusive="false">
+    <serviceTask id="FormTask_29" name="Registrar seguimiento de campaña del cliente" flowable:type="external-worker" flowable:topic="registrar-seguimiento-campana" flowable:exclusive="false">
       <extensionElements>
         <design:stencilid><![CDATA[ExternalWorkerTask]]></design:stencilid>
         <design:stencilsuperid><![CDATA[Task]]></design:stencilsuperid>
@@ -80,7 +80,7 @@
         <design:stencilsuperid><![CDATA[Task]]></design:stencilsuperid>
       </extensionElements>
     </serviceTask>
-    <userTask id="FormTask_27" name="Registrar respuestas de los clientes" flowable:assignee="${initiator}" flowable:formFieldValidation="false">
+    <userTask id="FormTask_27" name="Registrar respuesta del cliente" flowable:assignee="${initiator}" flowable:formFieldValidation="false">
       <extensionElements>
         <flowable:task-candidates-type><![CDATA[all]]></flowable:task-candidates-type>
         <design:stencilid><![CDATA[FormTask]]></design:stencilid>
@@ -114,7 +114,7 @@
         <design:display_ref_in_diagram><![CDATA[true]]></design:display_ref_in_diagram>
       </extensionElements>
     </endEvent>
-    <endEvent id="EndNoneEvent_SinClientes" name="Campaña sin clientes elegibles">
+    <endEvent id="EndNoneEvent_SinClientes" name="Cliente no elegible para campaña">
       <extensionElements>
         <design:stencilid><![CDATA[EndNoneEvent]]></design:stencilid>
         <design:display_ref_in_diagram><![CDATA[true]]></design:display_ref_in_diagram>

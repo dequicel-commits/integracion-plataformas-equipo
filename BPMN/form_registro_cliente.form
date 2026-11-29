@@ -1,7 +1,7 @@
 {
   "key": "form_registro_cliente",
   "name": "Formulario Registro de Potencial Cliente",
-  "version": 1,
+  "version": 2,
   "fields": [
     { "id": "clienteNombre", "name": "Nombre del cliente", "type": "text", "required": true, "placeholder": "Ej: Camila Rojas" },
     { "id": "clienteTelefono", "name": "Teléfono o WhatsApp", "type": "text", "required": true, "placeholder": "Ej: +56987654321" },
@@ -10,7 +10,11 @@
     { "id": "clienteConsultaRealizada", "name": "Producto o consulta realizada", "type": "text", "required": true, "placeholder": "Ej: Torta de cumpleaños canina" },
     { "id": "clienteAutoriza", "name": "¿Autoriza recibir información por correo o WhatsApp?", "type": "boolean", "required": false },
     { "id": "mascotaNombre", "name": "Nombre de la mascota", "type": "text", "required": true, "placeholder": "Ej: Toby" },
+    { "id": "especieMascota", "name": "Especie de la mascota (Perro, Gato, Otro)", "type": "text", "required": true, "placeholder": "Perro" },
+    { "id": "tamanoMascota", "name": "Tamaño de la mascota (Pequeño, Mediano, Grande)", "type": "text", "required": true, "placeholder": "Mediano" },
     { "id": "mascotaCumpleano", "name": "Fecha de cumpleaños de la mascota (AAAA-MM-DD)", "type": "text", "required": false, "placeholder": "Ej: 2026-11-20" },
-    { "id": "mascotaObservaciones", "name": "Observaciones de la mascota (alergias, tamaño, etc.)", "type": "text", "required": false }
+    { "id": "mascotaTieneAlergia", "name": "¿La mascota presenta alergias alimentarias?", "type": "boolean", "required": false },
+    { "id": "mascotaAlergias", "name": "Detalle de alergias alimentarias (obligatorio si tiene alergia)", "type": "text", "required": false, "placeholder": "Ej: Alérgico al pollo / gluten" },
+    { "id": "mascotaObservaciones", "name": "Otras observaciones de la mascota", "type": "text", "required": false }
   ]
 }
