@@ -1,0 +1,17 @@
+codigo;prueba;estado;resultado_y_alcance;referencias
+MAN-01;Registro de A a G y H desde la interfaz;Aprobada;Los envíos y el listado se completaron. Los campos opcionales de H se revisan en MAN-10 y MAN-11.;Capturas 01, 03, 06, 07, 08, 09, 10, 26, 27
+MAN-02;Especie y tamaño en el resumen;Aprobada;Los resúmenes muestran F Gato/Grande y G Perro/Mediano.;Capturas 08 y 09
+MAN-03;Descripción de alergias en el resumen de B;Aprobada;La descripción ingresada aparece en el resumen. El guardado de alergias se revisa con I en MAN-12.;Captura 03
+MAN-04;Cumpleaños de noviembre para perros pequeños;Aprobada;Con A a G, la interfaz seleccionó tres clientes e inició A, B y C.;Capturas 14 y 15
+MAN-05;Navidad sin filtro por mes de cumpleaños;Aprobada;"Se seleccionaron A, B, C y D; cuatro promociones de Navidad y siete en total.";Capturas 21 y 22
+MAN-06;Resultados separados por cliente;Aprobada;El listado muestra A con compra, B sin compra y C pendiente.;Capturas 16, 18 y 19
+MAN-07;Repetir Navidad sin duplicar;Aprobada;"La interfaz indicó cero nuevas y cuatro existentes; el total siguió en siete.";Captura 23
+MAN-08;Recuperar el listado después del reinicio;Aprobada;Las siete promociones conservaron los estados y resultados visibles al reiniciar. Alcance de interfaz.;Captura 24
+MAN-09;Continuar C después del reinicio;Aprobada;Se completó el cumpleaños de C sin compra. Las promociones de Navidad siguieron pendientes.;Captura 25
+MAN-10;Conservar cumpleaños omitido;Corregida y verificada;H mostró una fecha de ejemplo. Al repetir con I y los workers corregidos, la API mostró null.;Capturas 26, 27, 32 y 33
+MAN-11;Conservar correo omitido;Corregida y verificada;H mostró un correo de ejemplo. Al repetir con I y los workers corregidos, la API mostró null.;Capturas 26, 27, 32 y 33
+MAN-12;Alergia marcada con y sin descripción;Aprobada;Con I, el detalle vacío impidió avanzar. Al completarlo permitió el resumen y la API mostró el indicador y la descripción.;Capturas 31, 32 y 33
+MAN-13;Consulta sin clientes elegibles;Aprobada;Navidad/Otra mascota/Grande devolvió cero y dejó el botón de inicio inhabilitado.;Captura 28
+MAN-14;Tarea de otro cliente;Aprobada;Ejecuté el script en PowerShell. La salida indicó HTTP 409 y clientes y promociones sin cambios.;Captura 29 y Registros/20261130-162538-tarea-ajena.json
+MAN-15;Recorrido completo del seguimiento comercial;No repetida en esta ronda;Esta ronda se centra en las campañas.;
+QA-09;Instalación en otro computador o entorno;Pendiente;El reinicio local no reemplaza la prueba de instalación.;

@@ -1,0 +1,12 @@
+{
+  "fechaPruebas": "2026-11-30",
+  "responsable": "Felipe Quicel",
+  "versionPrincipal": "6b9d73a853dffa75de7463accdb7f18bf4de440c",
+  "versionReprueba": "f557b095712ae7aad12236c8ea9fb9a7899c3497",
+  "alcance": "Acciones manuales en los formularios y listados; consulta de la API de clientes desde el navegador; detención y reinicio de componentes; ejecución en PowerShell de la prueba de tarea ajena.",
+  "evidencias": "24 capturas aportadas durante las pruebas y el registro del script ejecutado en PowerShell.",
+  "persistencia": "Resultado visible al recuperar el listado y continuar el seguimiento después del reinicio local.",
+  "qa09Realizada": false,
+  "seguimientoComercialRepetido": false,
+  "basesYCredencialesIncluidas": false
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "codigo": "INC-01",
+    "campo": "MASCOTA_CUMPLEANO",
+    "entrada": "Campo sin completar al registrar H",
+    "obtenido": "2026-11-15",
+    "esperado": "Vacío o nulo",
+    "estado": "Corregida y verificada para registros nuevos",
+    "versionFallo": "6b9d73a853dffa75de7463accdb7f18bf4de440c",
+    "versionReprueba": "f557b095712ae7aad12236c8ea9fb9a7899c3497",
+    "resultadoReprueba": null,
+    "metodo": "Registro manual y consulta de la API de clientes desde el navegador",
+    "evidenciaEntrada": "Capturas/MANUAL-26-resumen-H-sin-cumpleanos.png",
+    "evidenciaFallo": "Capturas/MANUAL-27-H-fecha-ejemplo-en-API.png",
+    "evidenciaReprueba": "Capturas/MANUAL-33-I-correo-cumpleanos-null-corregidos.png",
+    "nota": "H conserva los valores de la prueba anterior. La repetición con I comprueba el registro nuevo."
+  },
+  {
+    "codigo": "INC-02",
+    "campo": "CLIENTE_CORREO",
+    "entrada": "Campo sin completar al registrar H",
+    "obtenido": "camila.rojas@correo.cl",
+    "esperado": "Vacío o nulo",
+    "estado": "Corregida y verificada para registros nuevos",
+    "versionFallo": "6b9d73a853dffa75de7463accdb7f18bf4de440c",
+    "versionReprueba": "f557b095712ae7aad12236c8ea9fb9a7899c3497",
+    "resultadoReprueba": null,
+    "metodo": "Registro manual y consulta de la API de clientes desde el navegador",
+    "evidenciaEntrada": "Capturas/MANUAL-26-resumen-H-sin-cumpleanos.png",
+    "evidenciaFallo": "Capturas/MANUAL-27-H-fecha-ejemplo-en-API.png",
+    "evidenciaReprueba": "Capturas/MANUAL-33-I-correo-cumpleanos-null-corregidos.png",
+    "nota": "H conserva los valores de la prueba anterior. La repetición con I comprueba el registro nuevo."
+  }
+]

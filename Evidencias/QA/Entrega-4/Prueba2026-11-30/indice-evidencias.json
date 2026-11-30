@@ -1,0 +1,154 @@
+{
+  "fecha": "2026-11-30",
+  "responsable": "Felipe Quicel",
+  "versionPrincipal": "6b9d73a853dffa75de7463accdb7f18bf4de440c",
+  "versionReprueba": "f557b095712ae7aad12236c8ea9fb9a7899c3497",
+  "capturasSeleccionadas": 24,
+  "archivos": [
+    {
+      "archivo": "Capturas/MANUAL-01-resumen-A.png",
+      "sha256": "866882869a61002777b7dab7c216cc1e942d07b0f627eb8fae51816622599950",
+      "bytes": 96839
+    },
+    {
+      "archivo": "Capturas/MANUAL-03-resumen-B-alergia.png",
+      "sha256": "ce6ddc61f18819575d51800c18ecd3f6790ccf56e6e14cfc3e144060df33c99d",
+      "bytes": 105717
+    },
+    {
+      "archivo": "Capturas/MANUAL-06-resumen-D-diciembre.png",
+      "sha256": "a5565766f16c44ecad96075dd3e5e9da956918a396b7b9b577d220404bbc4af3",
+      "bytes": 101955
+    },
+    {
+      "archivo": "Capturas/MANUAL-07-resumen-E-no-autoriza.png",
+      "sha256": "c6a83dc616ed3880816dba4fd95066a72bbda1df25077b1981d938da98eda2ff",
+      "bytes": 102056
+    },
+    {
+      "archivo": "Capturas/MANUAL-08-resumen-F-gato-grande.png",
+      "sha256": "c5bec5374d1b373805b36011847da82ac29faae1d56686ad6c0e9d127650a9f1",
+      "bytes": 83057
+    },
+    {
+      "archivo": "Capturas/MANUAL-09-resumen-G-perro-mediano.png",
+      "sha256": "e041e909a8956b359e205326f72dd16ac653bb234d47d56b55f47cb0170f68d0",
+      "bytes": 102188
+    },
+    {
+      "archivo": "Capturas/MANUAL-10-listado-siete-clientes-A-G.png",
+      "sha256": "546e182be575034a113d637ac6fb19ddc61eb8d3da6848e9d045792c180a895c",
+      "bytes": 145594
+    },
+    {
+      "archivo": "Capturas/MANUAL-14-confirmacion-iniciar-cumpleanos.png",
+      "sha256": "a118ce0feeccc040dde38c8edc4076ce6a71cbfeee3b14b4cd926f2d87718311",
+      "bytes": 127239
+    },
+    {
+      "archivo": "Capturas/MANUAL-15-cumpleanos-tres-iniciadas-A-B-C.png",
+      "sha256": "706c74522a7a8392644f8232eee0bdfc63382222f21bebac0e6ca4461a36dcbd",
+      "bytes": 127080
+    },
+    {
+      "archivo": "Capturas/MANUAL-16-respuesta-campana-A-con-compra.png",
+      "sha256": "9bff8bb3fad2ff4a6be9ec5933082fb8422bb791c076919c5b14a0c815b8887a",
+      "bytes": 111975
+    },
+    {
+      "archivo": "Capturas/MANUAL-18-respuesta-campana-B-sin-compra.png",
+      "sha256": "94fe28175c05301578114d41535c2a4cfd08c63795612f2d10befe0a0ab3a771",
+      "bytes": 107963
+    },
+    {
+      "archivo": "Capturas/MANUAL-19-A-compra-B-sin-compra-C-pendiente.png",
+      "sha256": "ca578fc58e3e6fcf5d7271d578395f36af03284c5a841816756dfefe0e9e5e7d",
+      "bytes": 248247
+    },
+    {
+      "archivo": "Capturas/MANUAL-21-Navidad-cuatro-elegibles.png",
+      "sha256": "d97e98b40eef5785649f07bd0c09940de3068c66c59cd8f669b9ec1c2a5fef0d",
+      "bytes": 110097
+    },
+    {
+      "archivo": "Capturas/MANUAL-22-Navidad-cuatro-iniciadas-siete-total.png",
+      "sha256": "4528853fcb0427ea7b425fe3f8873aac52bdfd3715754749d341012910cc39f8",
+      "bytes": 142889
+    },
+    {
+      "archivo": "Capturas/MANUAL-23-Navidad-cero-nuevas-cuatro-duplicadas.png",
+      "sha256": "58530aef24a3fb46ac58f6e82d455b145a4fe4b32890b5849e8af48559639465",
+      "bytes": 115701
+    },
+    {
+      "archivo": "Capturas/MANUAL-24-campanas-conservadas-tras-reinicio.png",
+      "sha256": "eb37c97571d64c8b47e4d2e92c04f289745482cc13b4b54d795ce580eb542c58",
+      "bytes": 143756
+    },
+    {
+      "archivo": "Capturas/MANUAL-25-C-finalizada-despues-reinicio.png",
+      "sha256": "247e95d437dfd51808349e182afe6c58bbf62b7005d2aa81359758c7d46e539e",
+      "bytes": 143109
+    },
+    {
+      "archivo": "Capturas/MANUAL-26-resumen-H-sin-cumpleanos.png",
+      "sha256": "6f5349d627241b96f13d31c72abbff1c3692417cc60c1bf9d0ea4674345ca33d",
+      "bytes": 107683
+    },
+    {
+      "archivo": "Capturas/MANUAL-27-H-fecha-ejemplo-en-API.png",
+      "sha256": "88fff4dafe7f61c31c89044db690fca923a7832fc4d86c65c7cdbe0dd14218b9",
+      "bytes": 164882
+    },
+    {
+      "archivo": "Capturas/MANUAL-28-campana-sin-elegibles.png",
+      "sha256": "6252236515102c8e9e07e832adb62def2f31da07d700a9bd77b2463a5fd40cd2",
+      "bytes": 135405
+    },
+    {
+      "archivo": "Capturas/MANUAL-29-tarea-ajena-rechazada-409.png",
+      "sha256": "9b39ff7b931aeb0be0c43a0dd45bf4b445e069dbe1ff300ec2d350fb360ac722",
+      "bytes": 83137
+    },
+    {
+      "archivo": "Capturas/MANUAL-31-alergias-detalle-vacio-rechazado.png",
+      "sha256": "5dbf32c6290c2cd9f9871701ad4d777a11579e0f93ecc3e328a08059234de2a1",
+      "bytes": 107634
+    },
+    {
+      "archivo": "Capturas/MANUAL-32-alergias-con-detalle-permite-resumen.png",
+      "sha256": "981e5f318237bf1c6a3320d011a34d1a7bc4835a2bdfe9c3967eb4501788b7e3",
+      "bytes": 118525
+    },
+    {
+      "archivo": "Capturas/MANUAL-33-I-correo-cumpleanos-null-corregidos.png",
+      "sha256": "047b2459837ce31f27dc02785fe3a58c0d9061e5909618b51fd684021fe32f04",
+      "bytes": 169794
+    },
+    {
+      "archivo": "INCIDENCIAS.json",
+      "sha256": "8f22b712549711f77da942ee23d29bd473967f1ccaddec6a08c9337a9424d4e7",
+      "bytes": 1716
+    },
+    {
+      "archivo": "MATRIZ-RONDA-MANUAL.csv",
+      "sha256": "b46e090c3b73e8dad31201ca4f04b4b48abb1f062d8c705352440b95c463afeb",
+      "bytes": 2579
+    },
+    {
+      "archivo": "README.md",
+      "sha256": "9dd71d905e900f9e5a1707e2c1ee5de4ad6a0181f6ac0f195f21b399e675ddcf",
+      "bytes": 7258
+    },
+    {
+      "archivo": "Registros/20261130-162538-tarea-ajena.json",
+      "sha256": "138524da7dba560c6bc73397554ee5f905bf910f045a355cfa01e66b3825f878",
+      "bytes": 13931
+    },
+    {
+      "archivo": "version-y-alcance.json",
+      "sha256": "c39fe627ddca03e5a528bd6660eed030473cfe9b04595c9dda48f41fa13a83b5",
+      "bytes": 757
+    }
+  ]
+}
