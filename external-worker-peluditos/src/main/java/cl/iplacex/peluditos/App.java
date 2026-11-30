@@ -125,7 +125,47 @@ public class App {
 
                 String consulta = leerTexto(vars, "clienteConsultaRealizada", "Torta de cumpleanos para perro mediano");
                 String obsMascota = leerTexto(vars, "mascotaObservaciones", "Sin alergias alimentarias");
-                int tipoMascotaPorDefecto = inferirTipoMascota(consulta, obsMascota);
+
+int tipoMascotaPorDefecto = inferirTipoMascota(consulta, obsMascota);
+
+// Obtener especie y tamaño seleccionados en el formulario BPMN
+String especieMascota = leerTexto(vars, "especieMascota", "");
+String tamanoMascota = leerTexto(vars, "tamanoMascota", "");
+
+// Buscar el ID correspondiente en SQLite
+if (!especieMascota.isBlank() && !tamanoMascota.isBlank()) {
+    String especie = java.text.Normalizer.normalize(
+            especieMascota.trim(), java.text.Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "").toLowerCase();
+
+    String tamano = java.text.Normalizer.normalize(
+            tamanoMascota.trim(), java.text.Normalizer.Form.NFD)
+            .replaceAll("\\p{M}", "").toLowerCase();
+
+    if (!especie.equals("perro") && !especie.equals("gato")
+            && !especie.equals("otro")) {
+        throw new IllegalArgumentException(
+                "Especie de mascota no válida: " + especieMascota);
+    }
+
+    if (!tamano.equals("pequeno") && !tamano.equals("mediano")
+            && !tamano.equals("grande")) {
+        throw new IllegalArgumentException(
+                "Tamaño de mascota no válido: " + tamanoMascota);
+    }
+
+    if (especie.equals("perro")) {
+        tipoMascotaPorDefecto = tamano.equals("pequeno") ? 1
+                : tamano.equals("mediano") ? 2 : 3;
+    } else if (especie.equals("gato")) {
+        tipoMascotaPorDefecto = tamano.equals("pequeno") ? 5
+                : tamano.equals("mediano") ? 4 : 6;
+    } else {
+        tipoMascotaPorDefecto = tamano.equals("pequeno") ? 7
+                : tamano.equals("mediano") ? 8 : 9;
+    }
+}
+
 
                 Map<String, Object> payload = new LinkedHashMap<>();
                 payload.put("clienteNombre", leerTexto(vars, "clienteNombre", "Camila Rojas"));
@@ -138,10 +178,32 @@ public class App {
                 payload.put("clienteAutoriza", leerBooleano(vars, "clienteAutoriza", true));
                 payload.put("clienteObservaciones",leerTexto(vars, "clienteObservaciones", "Registrado desde Flowable"));
                 payload.put("flowableCasoId", trabajo.getScopeId());
-                payload.put("mascotaNombre", leerTexto(vars, "mascotaNombre", "Toby"));
-                payload.put("mascotaTipoId", leerEntero(vars, "mascotaTipoId", tipoMascotaPorDefecto));
+
+int mascotaTipoId;
+
+if (!especieMascota.isBlank() && !tamanoMascota.isBlank()) {
+    // Priorizar los selectores del formulario BPMN
+    mascotaTipoId = tipoMascotaPorDefecto;
+} else if (especieMascota.isBlank() && tamanoMascota.isBlank()) {
+    // Compatibilidad con procesos anteriores
+    mascotaTipoId = leerEntero(vars, "mascotaTipoId", tipoMascotaPorDefecto);
+} else {
+    throw new IllegalArgumentException(
+            "Debes indicar tanto la especie como el tamaño de la mascota");
+}
+
+payload.put("mascotaTipoId", mascotaTipoId);
+
                 payload.put("mascotaCumpleano", leerTexto(vars, "mascotaCumpleano", "2026-11-15"));
                 payload.put("mascotaObservaciones", obsMascota);
+
+// Nuevos campos de alergias del formulario BPMN
+boolean tieneAlergia = leerBooleano(vars, "mascotaTieneAlergia", false);
+
+payload.put("mascotaTieneAlergia", tieneAlergia);
+payload.put("mascotaAlergias",
+        tieneAlergia ? leerTexto(vars, "mascotaAlergias", "") : null);
+
 
                 String jsonBody = mapper.writeValueAsString(payload);
                 System.out.println("[Worker 1] Enviando POST /api/clientes: " + jsonBody);
@@ -268,115 +330,238 @@ public class App {
         }
     }
 
-    /**
-     * WORKER 3 (topic: seleccionar-clientes-campana)
-     * Consulta GET /api/clientes y selecciona exclusivamente clientes que
-     * autorizaron promociones y cumplen los filtros de la campana.
-     * Devuelve a Flowable un booleano, una cantidad y una lista JSON.
-     */
-    private static void procesarSeleccionarClientesCampana(
-            ExternalWorkerClient worker,
-            ObjectMapper mapper,
-            HttpClient clienteHttp,
-            boolean mostrarSiCero) {
-        List<AcquiredExternalWorkerJob> trabajos = worker.createJobAcquireBuilder()
-                .topic(TOPIC_SELECCIONAR_CAMPANA)
-                .numberOfTasks(5)
-                .lockDuration(Duration.ofMinutes(2))
-                .acquireAndLock();
 
-        if (mostrarSiCero || !trabajos.isEmpty()) {
-            System.out.println("[Worker 3] Trabajos recibidos: " + trabajos.size());
-        }
+/**
+ * WORKER 3 (topic: seleccionar-clientes-campana)
+ *
+ * Valida un único cliente por instancia de Flowable.
+ * Comprueba autorización, especie, tamaño y cumpleaños.
+ * Incluye información de alergias para revisión de promociones.
+ *
+ * Devuelve las variables:
+ * - clientesSeleccionados
+ * - cantidadClientesCampana
+ * - listaClientesCampana
+ */
+private static void procesarSeleccionarClientesCampana(
+        ExternalWorkerClient worker,
+        ObjectMapper mapper,
+        HttpClient clienteHttp,
+        boolean mostrarSiCero) {
 
-        for (AcquiredExternalWorkerJob trabajo : trabajos) {
-            try {
-                Map<String, Object> vars = trabajo.getVariables();
-                String tipoCampana = leerTexto(vars, "tipoCampana", "FECHA_ESPECIAL");
-                String mesCumpleanos = leerTexto(vars, "mesCumpleanos", "");
-                String especie = leerTexto(vars, "especieMascota", "Todos");
-                String tamano = leerTexto(vars, "tamanoMascota", "Todos");
+    List<AcquiredExternalWorkerJob> trabajos = worker.createJobAcquireBuilder()
+            .topic(TOPIC_SELECCIONAR_CAMPANA)
+            .numberOfTasks(5)
+            .lockDuration(Duration.ofMinutes(2))
+            .acquireAndLock();
 
-                if (!tipoCampana.equalsIgnoreCase("CUMPLEANOS")
-                        && !tipoCampana.equalsIgnoreCase("FECHA_ESPECIAL")) {
-                    throw new IllegalArgumentException("tipoCampana no valido: " + tipoCampana);
+    if (mostrarSiCero || !trabajos.isEmpty()) {
+        System.out.println(
+                "[Worker 3] Trabajos recibidos: " + trabajos.size());
+    }
+
+    for (AcquiredExternalWorkerJob trabajo : trabajos) {
+        try {
+            Map<String, Object> vars = trabajo.getVariables();
+
+            // Datos de la campaña
+            int clienteIdInstancia = leerEntero(vars, "clienteId", 0);
+            String tipoCampana = leerTexto(
+                    vars, "tipoCampana", "FECHA_ESPECIAL");
+            String mesCumpleanos = leerTexto(
+                    vars, "mesCumpleanos", "");
+            String especie = leerTexto(
+                    vars, "especieMascota", "Todos");
+            String tamano = leerTexto(
+                    vars, "tamanoMascota", "Todos");
+
+            // Cada instancia debe tener su propio cliente
+            if (clienteIdInstancia <= 0) {
+                throw new IllegalArgumentException(
+                        "La campaña debe indicar un clienteId válido");
+            }
+
+            // Validar tipo de campaña
+            if (!tipoCampana.equalsIgnoreCase("CUMPLEANOS")
+                    && !tipoCampana.equalsIgnoreCase("FECHA_ESPECIAL")) {
+                throw new IllegalArgumentException(
+                        "tipoCampana no válido: " + tipoCampana);
+            }
+
+            // Validar mes cuando se proporciona
+            int mesFiltro = 0;
+
+            if (!mesCumpleanos.isBlank()) {
+                mesFiltro = Integer.parseInt(mesCumpleanos);
+
+                if (mesFiltro < 1 || mesFiltro > 12) {
+                    throw new IllegalArgumentException(
+                            "mesCumpleanos debe estar entre 1 y 12");
                 }
-                if (!mesCumpleanos.isBlank()) {
-                    int mes = Integer.parseInt(mesCumpleanos);
-                    if (mes < 1 || mes > 12) {
-                        throw new IllegalArgumentException("mesCumpleanos debe estar entre 1 y 12");
-                    }
-                }
+            }
 
-                HttpResponse<String> respuesta = enviarPeticionServicio(
-                        clienteHttp, "GET", "/api/clientes", null);
-                if (respuesta.statusCode() != 200) {
-                    reportarFalloFlowable(worker, trabajo,
-                            "Error al consultar GET /api/clientes: HTTP " + respuesta.statusCode(),
-                            respuesta.body());
+            // Normalizar tamaño para reconocer Pequeño y Pequeno
+            String tamanoFiltro = java.text.Normalizer.normalize(
+                    tamano.trim(),
+                    java.text.Normalizer.Form.NFD)
+                    .replaceAll("\\p{M}", "")
+                    .toLowerCase(java.util.Locale.ROOT);
+
+            // Consultar clientes desde Jakarta REST
+            HttpResponse<String> respuesta = enviarPeticionServicio(
+                    clienteHttp, "GET", "/api/clientes", null);
+
+            if (respuesta.statusCode() != 200) {
+                reportarFalloFlowable(
+                        worker,
+                        trabajo,
+                        "Error al consultar GET /api/clientes: HTTP "
+                                + respuesta.statusCode(),
+                        respuesta.body());
+                continue;
+            }
+
+            JsonNode clientes = mapper.readTree(respuesta.body());
+
+            if (!clientes.isArray()) {
+                throw new IllegalStateException(
+                        "GET /api/clientes no devolvió una lista JSON");
+            }
+
+            List<Map<String, Object>> seleccionados = new ArrayList<>();
+
+            // Revisar únicamente el cliente de esta instancia
+            for (JsonNode cliente : clientes) {
+
+                int clienteId = cliente.path("CLIENTE_ID").asInt(0);
+
+                if (clienteId != clienteIdInstancia) {
                     continue;
                 }
 
-                JsonNode clientes = mapper.readTree(respuesta.body());
-                if (!clientes.isArray()) {
-                    throw new IllegalStateException("GET /api/clientes no devolvio una lista JSON");
+                // Debe haber autorizado recibir promociones
+                if (!cliente.path("CLIENTE_AUTORIZA")
+                        .asBoolean(false)) {
+                    continue;
                 }
 
-                List<Map<String, Object>> seleccionados = new ArrayList<>();
-                java.util.Set<Integer> idsIncluidos = new java.util.HashSet<>();
+                // Filtro de especie
+                String especieRegistrada = cliente.path(
+                        "MASCOTA_ESPECIE").asText("");
 
-                for (JsonNode cliente : clientes) {
-                    if (!cliente.path("CLIENTE_AUTORIZA").asBoolean(false)) {
-                        continue;
-                    }
-                    if (!"Todos".equalsIgnoreCase(especie)
-                            && !especie.equalsIgnoreCase(cliente.path("MASCOTA_ESPECIE").asText(""))) {
-                        continue;
-                    }
-                    if (!"Todos".equalsIgnoreCase(tamano)
-                            && !tamano.equalsIgnoreCase(cliente.path("MASCOTA_TAMANO").asText(""))) {
-                        continue;
-                    }
-                    // El mes solo se aplica a las campanas de cumpleanos.
-                    if (tipoCampana.equalsIgnoreCase("CUMPLEANOS") && !mesCumpleanos.isBlank()) {
-                        String fecha = cliente.path("MASCOTA_CUMPLEANO").asText("");
-                        if (fecha.isBlank()) {
-                            continue;
-                        }
-                        int mesRegistrado = java.time.LocalDate.parse(fecha).getMonthValue();
-                        if (mesRegistrado != Integer.parseInt(mesCumpleanos)) {
-                            continue;
-                        }
-                    }
-
-                    int clienteId = cliente.path("CLIENTE_ID").asInt(0);
-                    if (clienteId <= 0 || !idsIncluidos.add(clienteId)) {
-                        continue;
-                    }
-                    Map<String, Object> seleccionado = new LinkedHashMap<>();
-                    seleccionado.put("clienteId", clienteId);
-                    seleccionado.put("clienteNombre", cliente.path("CLIENTE_NOMBRE").asText(""));
-                    seleccionado.put("mascotaNombre", cliente.path("MASCOTA_NOMBRE").asText(""));
-                    seleccionados.add(seleccionado);
+                if (!"Todos".equalsIgnoreCase(especie)
+                        && !especie.equalsIgnoreCase(especieRegistrada)) {
+                    continue;
                 }
 
-                boolean hayClientes = !seleccionados.isEmpty();
-                // Almacenamos la lista como JSON de texto para su lectura posterior.
-                String listaJson = mapper.writeValueAsString(seleccionados);
-                worker.createCompletionBuilder(trabajo)
-                        .variable("clientesSeleccionados", hayClientes)
-                        .variable("cantidadClientesCampana", seleccionados.size())
-                        .variable("listaClientesCampana", listaJson)
-                        .complete();
+                // Filtro de tamaño
+                String tamanoRegistrado = java.text.Normalizer.normalize(
+                        cliente.path("MASCOTA_TAMANO")
+                                .asText("").trim(),
+                        java.text.Normalizer.Form.NFD)
+                        .replaceAll("\\p{M}", "")
+                        .toLowerCase(java.util.Locale.ROOT);
 
-                System.out.println("[Worker 3] Trabajo completado. Clientes elegibles: "
-                        + seleccionados.size());
-            } catch (Exception e) {
-                reportarFalloFlowable(worker, trabajo,
-                        "Error al ejecutar Worker 3: " + e.getMessage(), e.toString());
+                if (!"todos".equals(tamanoFiltro)
+                        && !tamanoFiltro.equals(tamanoRegistrado)) {
+                    continue;
+                }
+
+                // Filtro de cumpleaños
+                if (tipoCampana.equalsIgnoreCase("CUMPLEANOS")
+                        && mesFiltro > 0) {
+
+                    String fecha = cliente.path(
+                            "MASCOTA_CUMPLEANO").asText("");
+
+                    if (fecha.isBlank()) {
+                        continue;
+                    }
+
+                    int mesRegistrado = java.time.LocalDate
+                            .parse(fecha)
+                            .getMonthValue();
+
+                    if (mesRegistrado != mesFiltro) {
+                        continue;
+                    }
+                }
+
+                // Preparar información del cliente seleccionado
+                Map<String, Object> seleccionado =
+                        new LinkedHashMap<>();
+
+                seleccionado.put("clienteId", clienteId);
+                seleccionado.put(
+                        "clienteNombre",
+                        cliente.path("CLIENTE_NOMBRE").asText(""));
+                seleccionado.put(
+                        "mascotaNombre",
+                        cliente.path("MASCOTA_NOMBRE").asText(""));
+
+                // Alergias: informar, no excluir automáticamente
+                JsonNode alergia = cliente.path(
+                        "MASCOTA_TIENE_ALERGIA");
+
+                Boolean tieneAlergia = null;
+
+                if (!alergia.isMissingNode() && !alergia.isNull()) {
+                    tieneAlergia = alergia.asBoolean();
+                }
+
+                String detalleAlergias = cliente.path(
+                        "MASCOTA_ALERGIAS").asText("");
+
+                seleccionado.put(
+                        "mascotaTieneAlergia", tieneAlergia);
+                seleccionado.put(
+                        "mascotaAlergias", detalleAlergias);
+
+                // Revisión humana antes de ofrecer alimentos
+                seleccionado.put(
+                        "requiereRevisionAlergias",
+                        tieneAlergia == null
+                                || tieneAlergia
+                                || detalleAlergias.isBlank());
+
+                seleccionados.add(seleccionado);
+
+                // Esta instancia solo procesa un cliente
+                break;
             }
+
+            boolean hayClientes = !seleccionados.isEmpty();
+
+            // Mantener compatibilidad con el Worker 4
+            String listaJson = mapper.writeValueAsString(
+                    seleccionados);
+
+            worker.createCompletionBuilder(trabajo)
+                    .variable(
+                            "clientesSeleccionados", hayClientes)
+                    .variable(
+                            "cantidadClientesCampana",
+                            seleccionados.size())
+                    .variable(
+                            "listaClientesCampana", listaJson)
+                    .complete();
+
+            System.out.println(
+                    "[Worker 3] Instancia del cliente "
+                            + clienteIdInstancia
+                            + ". Clientes elegibles: "
+                            + seleccionados.size());
+
+        } catch (Exception e) {
+            reportarFalloFlowable(
+                    worker,
+                    trabajo,
+                    "Error al ejecutar Worker 3: "
+                            + e.getMessage(),
+                    e.toString());
         }
     }
+}
 
     /**
      * WORKER 4 (topic: registrar-seguimiento-campana)

@@ -1,0 +1,35 @@
+PELUDITOS PET CHILE - ENTREGA FINAL
+EVIDENCIA DE INTEGRACION SQLITE Y FLOWABLE
+
+CAMPAÑA DE PRUEBA
+Identificador: campana-qa-integracion-final-267
+Cliente ID: 4
+Mascota: Toby QA
+Tipo: CUMPLEANOS
+Mes: 11
+
+FLOWABLE OSS 7.2
+Business Key: campana-qa-integracion-final-267-cliente-4
+Instancia ID: 2a513b55-ec63-11f1-a84e-28f52b9c2cb1
+Tarea: FormTask_21
+Nombre: Identificar cumpleaños de mascotas y fechas especiales
+Responsable: rest-admin
+
+SQLITE QA
+Base: peluditos-qa-integracion.db
+Estado esperado: INICIADA
+Instancia asociada: 2a513b55-ec63-11f1-a84e-28f52b9c2cb1
+
+VERIFICACIONES REALIZADAS
+- Consulta de clientes elegibles.
+- Restricción de campaña y cliente QA.
+- Reserva individual en SQLite.
+- Inicio del proceso en Flowable.
+- Verificación de la tarea humana.
+- Consulta de correspondencia SQLite y Flowable.
+
+OBSERVACIONES
+Prueba realizada con datos ficticios.
+No se enviaron promociones durante esta secuencia.
+La instancia permanece pendiente en una tarea humana.
+El inicio automático se dejó deshabilitado.

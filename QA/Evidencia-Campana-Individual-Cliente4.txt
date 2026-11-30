@@ -1,0 +1,21 @@
+﻿PELUDITOS PET CHILE - ENTREGA FINAL
+PRUEBA QA: CAMPANA INDIVIDUAL
+
+Cliente ID: 4
+Cliente: Cliente Campana QA
+Mascota: Toby QA
+Business Key: campana-2026-11-cliente-4-qa
+Instancia Flowable: 897fcffb-ec36-11f1-a84e-28f52b9c2cb1
+Definicion BPMN: peluditosPetChileTOBE12:2:26c94d31-eb25-11f1-a552-28f52b9c2cb1
+Inicio: 2026-11-29T20:50:40.444Z
+Finalizacion: 2026-11-29T21:14:08.817Z
+Duracion (milisegundos): 1408373
+
+RESULTADOS:
+- Worker 3: Cliente 4 seleccionado individualmente.
+- Clientes elegibles: 1.
+- Worker 4: Seguimiento registrado correctamente.
+- Estado SQLite: Campana: sin compra.
+- Promocion: No enviada (prueba QA).
+- Alergias: Pendientes de confirmar.
+- Proceso Flowable: Finalizado correctamente.

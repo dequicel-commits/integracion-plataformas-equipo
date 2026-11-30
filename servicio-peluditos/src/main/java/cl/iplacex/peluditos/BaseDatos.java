@@ -72,16 +72,52 @@ public class BaseDatos {
             // 3. TABLA_MASCOTA
             stmt.execute("""
                         CREATE TABLE IF NOT EXISTS TABLA_MASCOTA (
-                            MASCOTA_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-                            CLIENTE_ID INTEGER NOT NULL,
-                            MASCOTA_TIPO_ID INTEGER NOT NULL,
-                            MASCOTA_NOMBRE TEXT NOT NULL,
-                            MASCOTA_CUMPLEANO TEXT,
-                            MASCOTA_OBSERVACIONES TEXT,
-                            FOREIGN KEY (CLIENTE_ID) REFERENCES TABLA_CLIENTE(CLIENTE_ID),
-                            FOREIGN KEY (MASCOTA_TIPO_ID) REFERENCES TABLA_TIPO_MASCOTA(MASCOTA_TIPO_ID)
-                        );
+                        MASCOTA_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                        CLIENTE_ID INTEGER NOT NULL,
+                        MASCOTA_TIPO_ID INTEGER NOT NULL,
+                        MASCOTA_NOMBRE TEXT NOT NULL,
+                        MASCOTA_CUMPLEANO TEXT,
+                        MASCOTA_OBSERVACIONES TEXT,
+                        MASCOTA_TIENE_ALERGIA INTEGER NOT NULL DEFAULT 0,
+                        MASCOTA_ALERGIAS TEXT,
+                        FOREIGN KEY (CLIENTE_ID) REFERENCES TABLA_CLIENTE(CLIENTE_ID),
+                        FOREIGN KEY (MASCOTA_TIPO_ID) REFERENCES TABLA_TIPO_MASCOTA(MASCOTA_TIPO_ID)
+                         );
                     """);
+
+
+            // Migracion: agregar campos de alergias a bases SQLite existentes
+            boolean existeTieneAlergia = false;
+            boolean existeAlergias = false;
+
+            try (ResultSet columnasMascota =
+                    stmt.executeQuery("PRAGMA table_info(TABLA_MASCOTA)")) {
+
+                while (columnasMascota.next()) {
+                    String nombreColumna = columnasMascota.getString("name");
+
+                    if ("MASCOTA_TIENE_ALERGIA".equalsIgnoreCase(nombreColumna)) {
+                        existeTieneAlergia = true;
+                    }
+
+                    if ("MASCOTA_ALERGIAS".equalsIgnoreCase(nombreColumna)) {
+                        existeAlergias = true;
+                    }
+                }
+            }
+
+            if (!existeTieneAlergia) {
+                stmt.execute(
+                        "ALTER TABLE TABLA_MASCOTA " +
+                        "ADD COLUMN MASCOTA_TIENE_ALERGIA INTEGER NOT NULL DEFAULT 0");
+            }
+
+            if (!existeAlergias) {
+                stmt.execute(
+                        "ALTER TABLE TABLA_MASCOTA " +
+                        "ADD COLUMN MASCOTA_ALERGIAS TEXT");
+            }
+
 
             // 4. TABLA_PRODUCTO
             stmt.execute("""
@@ -94,6 +130,21 @@ public class BaseDatos {
                         );
                     """);
 
+            // Registro individual de campanas por cliente
+            stmt.execute("""
+                    CREATE TABLE IF NOT EXISTS TABLA_CAMPANA_CLIENTE (
+                        CAMPANA_CLIENTE_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                        CAMPANA_IDENTIFICADOR TEXT NOT NULL,
+                        CLIENTE_ID INTEGER NOT NULL,
+                        BUSINESS_KEY TEXT NOT NULL UNIQUE,
+                        FLOWABLE_INSTANCIA_ID TEXT,
+                        ESTADO TEXT NOT NULL DEFAULT 'PENDIENTE',
+                        FECHA_CREACION TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        UNIQUE (CAMPANA_IDENTIFICADOR, CLIENTE_ID),
+                        FOREIGN KEY (CLIENTE_ID)
+                            REFERENCES TABLA_CLIENTE(CLIENTE_ID)
+                    );
+                    """);
             cargarDatosBaseSiVacio(conn);
             System.out.println("Base de datos SQLite inicializada correctamente (peluditos.db).");
 
@@ -123,10 +174,37 @@ public class BaseDatos {
                         "INSERT INTO TABLA_PRODUCTO (PRODUCTO_NOMBRE, PRODUCTO_TIPO, MASCOTA_TIPO_ID) VALUES ('Muffin Felino de Salmon', 'Snack', 4);");
             }
         }
+
+        // Agregar combinaciones de especie y tamaño que falten
+        String[] especies = {"Perro", "Gato", "Otro"};
+        String[] tamanos = {"Pequeno", "Mediano", "Grande"};
+
+        String sqlTipos = """
+                INSERT INTO TABLA_TIPO_MASCOTA
+                    (MASCOTA_ESPECIE, MASCOTA_TAMANO)
+                SELECT ?, ?
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM TABLA_TIPO_MASCOTA
+                    WHERE MASCOTA_ESPECIE = ?
+                      AND MASCOTA_TAMANO = ?
+                )
+                """;
+
+        try (PreparedStatement ps = conn.prepareStatement(sqlTipos)) {
+            for (String especie : especies) {
+                for (String tamano : tamanos) {
+                    ps.setString(1, especie);
+                    ps.setString(2, tamano);
+                    ps.setString(3, especie);
+                    ps.setString(4, tamano);
+                    ps.executeUpdate();
+                }
+            }
+        }
     }
 
     public static Map<String, Object> guardarClienteYMascota(RegistroClienteRequest req) throws SQLException {
-        if (req == null || req.clienteNombre() == null || req.clienteNombre().isBlank()) {
+          if (req == null || req.clienteNombre() == null || req.clienteNombre().isBlank()) {
             throw new IllegalArgumentException("El nombre del cliente es obligatorio");
         }
         try (Connection conn = conectar()) {
@@ -165,21 +243,40 @@ public class BaseDatos {
 
                 Integer mascotaId = null;
                 if (req.mascotaNombre() != null && !req.mascotaNombre().isBlank()) {
-                    String sqlMascota = """
-                                INSERT INTO TABLA_MASCOTA (
-                                    CLIENTE_ID, MASCOTA_TIPO_ID, MASCOTA_NOMBRE,
-                                    MASCOTA_CUMPLEANO, MASCOTA_OBSERVACIONES
-                                ) VALUES (?, ?, ?, ?, ?)
-                            """;
+
+                 String sqlMascota = """
+                 INSERT INTO TABLA_MASCOTA (
+                 CLIENTE_ID, MASCOTA_TIPO_ID, MASCOTA_NOMBRE,
+                 MASCOTA_CUMPLEANO, MASCOTA_OBSERVACIONES,
+                 MASCOTA_TIENE_ALERGIA, MASCOTA_ALERGIAS
+                  ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                  """;
+
                     int tipoId = (req.mascotaTipoId() != null && req.mascotaTipoId() > 0) ? req.mascotaTipoId() : 1;
                     try (PreparedStatement psMascota = conn.prepareStatement(sqlMascota,
                             Statement.RETURN_GENERATED_KEYS)) {
-                        psMascota.setInt(1, clienteId);
-                        psMascota.setInt(2, tipoId);
-                        psMascota.setString(3, req.mascotaNombre());
-                        psMascota.setString(4, req.mascotaCumpleano());
-                        psMascota.setString(5, req.mascotaObservaciones());
-                        psMascota.executeUpdate();
+
+psMascota.setInt(1, clienteId);
+psMascota.setInt(2, tipoId);
+psMascota.setString(3, req.mascotaNombre());
+psMascota.setString(4, req.mascotaCumpleano());
+psMascota.setString(5, req.mascotaObservaciones());
+
+// Nuevos campos de alergias
+boolean tieneAlergia = Boolean.TRUE.equals(req.mascotaTieneAlergia());
+
+if (tieneAlergia &&
+        (req.mascotaAlergias() == null || req.mascotaAlergias().isBlank())) {
+    throw new IllegalArgumentException(
+            "Debes indicar las alergias alimentarias de la mascota");
+}
+
+psMascota.setInt(6, tieneAlergia ? 1 : 0);
+psMascota.setString(7,
+        tieneAlergia ? req.mascotaAlergias().trim() : null);
+
+psMascota.executeUpdate();
+
 
                         try (ResultSet keys = psMascota.getGeneratedKeys()) {
                             if (keys.next()) {
@@ -260,6 +357,7 @@ public class BaseDatos {
                        c.CLIENTE_ESTADO_COMPRA, c.CLIENTE_AUTORIZA, c.CLIENTE_OBSERVACIONES,
                        c.FLOWABLE_CASO_ID,
                        m.MASCOTA_ID, m.MASCOTA_NOMBRE, m.MASCOTA_CUMPLEANO, m.MASCOTA_OBSERVACIONES,
+                       m.MASCOTA_TIENE_ALERGIA, m.MASCOTA_ALERGIAS,
                        t.MASCOTA_ESPECIE, t.MASCOTA_TAMANO
                 FROM TABLA_CLIENTE c
                 LEFT JOIN TABLA_MASCOTA m ON c.CLIENTE_ID = m.CLIENTE_ID
@@ -286,6 +384,11 @@ public class BaseDatos {
                 fila.put("MASCOTA_ID", rs.getObject("MASCOTA_ID"));
                 fila.put("MASCOTA_NOMBRE", rs.getString("MASCOTA_NOMBRE"));
                 fila.put("MASCOTA_CUMPLEANO", rs.getString("MASCOTA_CUMPLEANO"));
+                fila.put("MASCOTA_TIENE_ALERGIA",
+                        rs.getObject("MASCOTA_ID") != null
+                        ? rs.getInt("MASCOTA_TIENE_ALERGIA") == 1
+                        : null);
+                fila.put("MASCOTA_ALERGIAS", rs.getString("MASCOTA_ALERGIAS"));
                 fila.put("MASCOTA_ESPECIE", rs.getString("MASCOTA_ESPECIE"));
                 fila.put("MASCOTA_TAMANO", rs.getString("MASCOTA_TAMANO"));
                 lista.add(fila);
@@ -325,20 +428,134 @@ public class BaseDatos {
         return (valor != null && !valor.isBlank()) ? valor : porDefecto;
     }
 
-    public record RegistroClienteRequest(
-            String clienteNombre,
-            String clienteTelefono,
-            String clienteCorreo,
-            String clienteCanalContacto,
-            String clienteFechaConsulta,
-            String clienteConsultaRealizada,
-            String clienteEstadoCompra,
-            Boolean clienteAutoriza,
-            String clienteObservaciones,
-            String mascotaNombre,
-            Integer mascotaTipoId,
-            String mascotaCumpleano,
-            String mascotaObservaciones,
-            String flowableCasoId) {
+
+public record RegistroClienteRequest(
+        String clienteNombre,
+        String clienteTelefono,
+        String clienteCorreo,
+        String clienteCanalContacto,
+        String clienteFechaConsulta,
+        String clienteConsultaRealizada,
+        String clienteEstadoCompra,
+        Boolean clienteAutoriza,
+        String clienteObservaciones,
+        String mascotaNombre,
+        Integer mascotaTipoId,
+        String mascotaCumpleano,
+        String mascotaObservaciones,
+        Boolean mascotaTieneAlergia,
+        String mascotaAlergias,
+        String flowableCasoId) {
+     }
+    public static boolean reservarCampanaCliente(
+            String identificadorCampana,
+            int clienteId,
+            String businessKey) throws SQLException {
+
+        if (identificadorCampana == null ||
+                identificadorCampana.isBlank() ||
+                clienteId <= 0 ||
+                businessKey == null ||
+                businessKey.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Datos de campana no validos");
+        }
+
+        String sql = """
+                INSERT OR IGNORE INTO TABLA_CAMPANA_CLIENTE
+                (CAMPANA_IDENTIFICADOR, CLIENTE_ID, BUSINESS_KEY, ESTADO)
+                VALUES (?, ?, ?, 'RESERVADA')
+                """;
+
+        try (Connection conn = conectar();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, identificadorCampana.trim());
+            ps.setInt(2, clienteId);
+            ps.setString(3, businessKey.trim());
+
+            return ps.executeUpdate() == 1;
+        }
+    }
+    public static boolean confirmarInicioCampana(
+            String businessKey,
+            String instanciaFlowableId) throws SQLException {
+
+        if (businessKey == null || businessKey.isBlank() ||
+                instanciaFlowableId == null ||
+                instanciaFlowableId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Identificadores de campana no validos");
+        }
+
+        String sql = """
+                UPDATE TABLA_CAMPANA_CLIENTE
+                SET FLOWABLE_INSTANCIA_ID = ?,
+                    ESTADO = 'INICIADA'
+                WHERE BUSINESS_KEY = ?
+                  AND ESTADO = 'RESERVADA'
+                  AND FLOWABLE_INSTANCIA_ID IS NULL
+                """;
+
+        try (Connection conn = conectar();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, instanciaFlowableId.trim());
+            ps.setString(2, businessKey.trim());
+
+            return ps.executeUpdate() == 1;
+        }
+    }
+    public static Map<String, Object> consultarReservaCampana(
+            String businessKey) throws SQLException {
+
+        if (businessKey == null || businessKey.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Business Key no valido");
+        }
+
+        String sql = """
+                SELECT CAMPANA_CLIENTE_ID,
+                       CAMPANA_IDENTIFICADOR,
+                       CLIENTE_ID,
+                       BUSINESS_KEY,
+                       FLOWABLE_INSTANCIA_ID,
+                       ESTADO,
+                       FECHA_CREACION
+                FROM TABLA_CAMPANA_CLIENTE
+                WHERE BUSINESS_KEY = ?
+                """;
+
+        try (Connection conn = conectar();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, businessKey.trim());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return Map.of();
+                }
+
+                Map<String, Object> reserva =
+                        new LinkedHashMap<>();
+
+                reserva.put("CAMPANA_CLIENTE_ID",
+                        rs.getInt("CAMPANA_CLIENTE_ID"));
+                reserva.put("CAMPANA_IDENTIFICADOR",
+                        rs.getString("CAMPANA_IDENTIFICADOR"));
+                reserva.put("CLIENTE_ID",
+                        rs.getInt("CLIENTE_ID"));
+                reserva.put("BUSINESS_KEY",
+                        rs.getString("BUSINESS_KEY"));
+                reserva.put("FLOWABLE_INSTANCIA_ID",
+                        rs.getString("FLOWABLE_INSTANCIA_ID"));
+                reserva.put("ESTADO",
+                        rs.getString("ESTADO"));
+                reserva.put("FECHA_CREACION",
+                        rs.getString("FECHA_CREACION"));
+
+                return reserva;
+            }
+        }
     }
 }
