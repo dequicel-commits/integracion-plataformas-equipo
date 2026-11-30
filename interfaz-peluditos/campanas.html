@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es-CL">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión de promociones | Peluditos Pet Chile</title>
+    <link rel="stylesheet" href="estilos.css">
+    <script src="campanas.js" defer></script>
+</head>
+
+<body class="vista-emprendedora">
+
+    <header>
+        <h1>Peluditos Pet Chile</h1>
+        <p>Panel de gestión de clientes</p>
+    </header>
+
+    <main>
+
+        <p class="navegacion-panel">
+            <a class="boton-volver" href="emprendedora.html">
+                ← Volver al panel
+            </a>
+        </p>
+
+        <h2>Gestión de promociones</h2>
+
+        <p>
+            Organiza promociones especiales para tus clientes
+            y registra los resultados de cada contacto.
+        </p>
+
+        <form id="form-campana">
+
+            <fieldset>
+
+                <legend>Configurar promoción</legend>
+
+                <label for="tipo-promocion">
+                    Motivo de la promoción *
+                </label>
+
+                <select id="tipo-promocion" required>
+                    <option value="cumpleanos">Cumpleaños de mascotas</option>
+                    <option value="navidad">Navidad</option>
+                    <option value="halloween">Halloween</option>
+                    <option value="dia-del-perro">Día del perro</option>
+                    <option value="dia-del-gato">Día del gato</option>
+                    <option value="aniversario">Aniversario</option>
+                    <option value="lanzamiento">Lanzamiento de productos</option>
+                    <option value="otra">Otra fecha especial</option>
+                </select>
+
+                <div id="otra-promocion" hidden>
+
+                    <label for="nombre-promocion">
+                        Nombre de la promoción *
+                    </label>
+
+                    <input type="text" id="nombre-promocion"
+                        maxlength="80">
+
+                </div>
+
+                <div id="grupo-mes">
+
+                    <label for="mes-cumpleanos">
+                        Mes de cumpleaños *
+                    </label>
+
+                    <select id="mes-cumpleanos">
+                        <option value="01">Enero</option>
+                        <option value="02">Febrero</option>
+                        <option value="03">Marzo</option>
+                        <option value="04">Abril</option>
+                        <option value="05">Mayo</option>
+                        <option value="06">Junio</option>
+                        <option value="07">Julio</option>
+                        <option value="08">Agosto</option>
+                        <option value="09">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+
+                </div>
+
+                <label for="anio-promocion">
+                    Año *
+                </label>
+
+                <input type="number" id="anio-promocion"
+                    min="2020" max="2100" required>
+
+                <label for="especie-promocion">
+                    Especie de mascota
+                </label>
+
+                <select id="especie-promocion">
+                    <option value="Todos">Todas las especies</option>
+                    <option value="Perro">Perro</option>
+                    <option value="Gato">Gato</option>
+                    <option value="Otro">Otra mascota</option>
+                </select>
+
+                <label for="tamano-promocion">
+                    Tamaño de mascota
+                </label>
+
+                <select id="tamano-promocion">
+                    <option value="Todos">Todos los tamaños</option>
+                    <option value="Pequeno">Pequeño</option>
+                    <option value="Mediano">Mediano</option>
+                    <option value="Grande">Grande</option>
+                </select>
+
+                <p>
+                    Solo se considerarán clientes que hayan
+                    autorizado recibir promociones.
+                </p>
+
+            </fieldset>
+
+            <button type="button" id="consultar-elegibles">
+                Consultar clientes
+            </button>
+
+            <button type="submit" id="iniciar-promocion" disabled>
+                Iniciar promoción
+            </button>
+
+        </form>
+
+        <p id="estado-campana" role="status"></p>
+
+        <hr>
+
+        <h2>Seguimiento de promociones</h2>
+
+        <p>
+            Consulta las promociones iniciadas y registra
+            las respuestas de tus clientes.
+        </p>
+
+        <button type="button" id="actualizar-promociones">
+            Actualizar listado
+        </button>
+
+        <p id="estado-listado" role="status"></p>
+
+        <div style="overflow-x: auto;">
+
+            <table class="tabla-clientes">
+
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Promoción</th>
+                        <th>Estado</th>
+                        <th>Resultado</th>
+                        <th>Observaciones</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody id="lista-promociones"></tbody>
+
+            </table>
+
+        </div>
+
+        <section id="seccion-respuesta" hidden>
+
+            <hr>
+
+            <h2>Registrar respuesta del cliente</h2>
+
+            <p id="cliente-promocion"></p>
+
+            <form id="form-respuesta">
+
+                <fieldset>
+
+                    <legend>Resultado de la promoción</legend>
+
+                    <label for="promocion-enviada">
+                        ¿Se envió la promoción? *
+                    </label>
+
+                    <select id="promocion-enviada" required>
+                        <option value="true">Sí</option>
+                        <option value="false">No</option>
+                    </select>
+
+                    <label for="compra-promocion">
+                        ¿El cliente realizó una compra? *
+                    </label>
+
+                    <select id="compra-promocion" required>
+                        <option value="true">Sí — Compra realizada</option>
+                        <option value="false">No — Sin compra</option>
+                    </select>
+
+                    <label for="respuesta-cliente">
+                        Respuesta del cliente *
+                    </label>
+
+                    <textarea id="respuesta-cliente"
+                        rows="3" maxlength="1000" required></textarea>
+
+                    <label for="observaciones-promocion">
+                        Observaciones adicionales
+                    </label>
+
+                    <textarea id="observaciones-promocion"
+                        rows="3" maxlength="2000"></textarea>
+
+                </fieldset>
+
+                <button type="submit" id="guardar-respuesta">
+                    Guardar respuesta
+                </button>
+
+                <button type="button" id="cancelar-respuesta">
+                    Cancelar
+                </button>
+
+            </form>
+
+            <p id="estado-respuesta" role="status"></p>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
