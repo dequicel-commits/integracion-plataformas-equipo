@@ -1,0 +1,48 @@
+---
+title: Arquitectura de la Solución - Peluditos Pet Chile - Entrega 4
+---
+flowchart TB
+
+    subgraph WEB["1. Interfaces web"]
+        direction LR
+        CLIENTE["Interfaz del cliente<br/>Registro de consultas<br/>Mascotas y alergias"]
+        EMPRENDEDORA["Interfaz de la emprendedora<br/>Clientes registrados<br/>Seguimiento comercial<br/>Gestión de promociones"]
+    end
+
+    subgraph SERVICIOS["2. Servicios e integración"]
+        direction LR
+        API["Servicio Java Jakarta REST<br/>Java 17 - Jersey - Grizzly<br/>Puerto 7072"]
+        FLOWABLE["Flowable OSS 7.2.0<br/>Proceso BPMN TO-BE<br/>Apache Tomcat - Puerto 8080"]
+    end
+
+    subgraph WORKERS["3. Automatización del proceso"]
+        WORKER["External Workers - Java 17<br/><br/>W1: Registrar cliente y mascota<br/>W2: Actualizar seguimiento comercial<br/>W3: Validar clientes elegibles<br/>W4: Registrar resultado de promociones<br/>W5: Consultar promociones pendientes"]
+    end
+
+    subgraph DATOS["4. Bases de datos"]
+        direction LR
+        SQLITE[("SQLite<br/>Clientes y mascotas<br/>Seguimiento comercial<br/>Historial de promociones")]
+        H2[("H2<br/>Procesos, tareas<br/>y variables de Flowable")]
+    end
+
+    CONFIG["Configuración externa<br/>Variables de entorno<br/>Hosts, puertos, URLs y credenciales"]
+
+    CLIENTE -->|"Registrar consulta"| API
+    EMPRENDEDORA -->|"Consultar y gestionar"| API
+
+    API <-->|"API REST"| FLOWABLE
+
+    FLOWABLE <-->|"Adquirir y completar tareas"| WORKER
+    WORKER -->|"Operaciones REST"| API
+
+    API -->|"Guardar y consultar"| SQLITE
+    FLOWABLE -->|"Persistencia del motor"| H2
+
+    CONFIG -.-> API
+    CONFIG -.-> WORKER
+
+    style WEB fill:#eff8f5,stroke:#247964
+    style SERVICIOS fill:#edf3fc,stroke:#4679b5
+    style WORKERS fill:#fff7e8,stroke:#c58a36
+    style DATOS fill:#f4f0fa,stroke:#8665aa
+    style CONFIG fill:#f3f4f6,stroke:#64748b,stroke-dasharray:5 5
