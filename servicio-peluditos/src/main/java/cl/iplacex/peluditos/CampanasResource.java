@@ -422,6 +422,12 @@ public class CampanasResource {
                 "type", "integer",
                 "value", clienteId));
 
+
+variables.add(Map.of(
+        "name", "identificadorCampana",
+        "type", "string",
+        "value", datos.identificadorCampana().trim()));
+
         variables.add(Map.of(
                 "name", "tipoCampana",
                 "type", "string",

@@ -25,11 +25,12 @@ public class App {
     private static final String TOPIC_ACTUALIZAR_SEGUIMIENTO = "actualizar-seguimiento-peluditos";
     private static final String TOPIC_SELECCIONAR_CAMPANA = "seleccionar-clientes-campana";
     private static final String TOPIC_SEGUIMIENTO_CAMPANA = "registrar-seguimiento-campana";
+    private static final String TOPIC_CONSULTAR_PENDIENTES_CAMPANA = "consultar-pendientes-campana";
 
 
     public static void main(String[] args) throws Exception {
 
-     
+
         String urlEnv = System.getenv("FLOWABLE_API_URL");
         String usuarioEnv = System.getenv("FLOWABLE_USER");
         String claveEnv = System.getenv("FLOWABLE_PASSWORD");
@@ -62,13 +63,23 @@ public class App {
                 .connectTimeout(Duration.ofSeconds(5))
                 .build();
 
-        boolean modoContinuo = Arrays.asList(args).contains("--loop")
-                || "true".equalsIgnoreCase(System.getenv("WORKER_LOOP"));
+boolean modoContinuo = Arrays.asList(args).contains("--loop")
+        || "true".equalsIgnoreCase(System.getenv("WORKER_LOOP"));
 
-        
+boolean soloWorker5 = Arrays.asList(args).contains("--solo-worker5");
+
+
         do {
             for (ExternalWorkerClient worker : clientesWorker) {
                 try {
+
+if (soloWorker5) {
+    // Ejecutar exclusivamente el Worker 5
+    procesarConsultarPendientesCampana(
+            worker, mapper, clienteHttp, !modoContinuo);
+    continue;
+}
+
                     // 1. Ejecutar Worker 1: Guardar cliente y mascota
                     procesarGuardarClientes(worker, mapper, clienteHttp, !modoContinuo);
 
@@ -80,6 +91,10 @@ public class App {
 
                     // 4. Registrar seguimiento de una campana
                     procesarSeguimientoCampana(worker, mapper, clienteHttp, !modoContinuo);
+
+                    // 5. Consultar clientes pendientes de campana
+                    procesarConsultarPendientesCampana(
+                            worker, mapper, clienteHttp, !modoContinuo);
 
                 } catch (Exception e) {
                     System.err.println(
@@ -193,6 +208,9 @@ if (!especieMascota.isBlank() && !tamanoMascota.isBlank()) {
 }
 
 payload.put("mascotaTipoId", mascotaTipoId);
+payload.put("especieMascota", especieMascota);
+payload.put("tamanoMascota", tamanoMascota);
+payload.put("mascotaNombre", leerTexto(vars, "mascotaNombre", ""));
 
                 payload.put("mascotaCumpleano", leerTexto(vars, "mascotaCumpleano", "2026-11-15"));
                 payload.put("mascotaObservaciones", obsMascota);
@@ -641,14 +659,34 @@ private static void procesarSeleccionarClientesCampana(
                         + "; respuesta del cliente: " + respuestaCliente
                         + (observaciones.isBlank() ? "" : "; observaciones: " + observaciones);
 
-                Map<String, Object> payload = new LinkedHashMap<>();
-                payload.put("compraRealizada", compraRealizada);
-                payload.put("clienteEstadoCompra", estado);
-                payload.put("clienteObservaciones", detalle);
 
-                String ruta = "/api/clientes/" + clienteId + "/seguimiento";
-                HttpResponse<String> respuesta = enviarPeticionServicio(
-                        clienteHttp, "PUT", ruta, mapper.writeValueAsString(payload));
+String identificadorCampana =
+        leerTexto(vars, "identificadorCampana", "").trim();
+
+if (identificadorCampana.isBlank()) {
+    throw new IllegalArgumentException(
+            "Falta identificadorCampana. " +
+            "La instancia debe revisarse antes de registrar el seguimiento.");
+}
+
+// Preparar los datos para el endpoint de campañas.
+Map<String, Object> payload = new LinkedHashMap<>();
+
+payload.put("identificadorCampana", identificadorCampana);
+payload.put("compraRealizada", compraRealizada);
+payload.put("clienteEstadoCompra", estado);
+payload.put("clienteObservaciones", detalle);
+
+// Registrar seguimiento y finalizar la campaña en SQLite.
+String ruta = "/api/clientes/" + clienteId
+        + "/seguimiento-campana";
+
+HttpResponse<String> respuesta = enviarPeticionServicio(
+        clienteHttp,
+        "PUT",
+        ruta,
+        mapper.writeValueAsString(payload));
+
 
                 if (respuesta.statusCode() == 200 || respuesta.statusCode() == 201) {
                     worker.createCompletionBuilder(trabajo)
@@ -718,6 +756,95 @@ private static void procesarSeleccionarClientesCampana(
         return 1;
     }
 
+    /**
+     * WORKER 5
+     * Topic: consultar-pendientes-campana
+     * Consulta si quedan clientes pendientes en la campana.
+     */
+    private static void procesarConsultarPendientesCampana(
+            ExternalWorkerClient worker,
+            ObjectMapper mapper,
+            HttpClient clienteHttp,
+            boolean mostrarSiCero) {
+
+        List<AcquiredExternalWorkerJob> trabajos =
+                worker.createJobAcquireBuilder()
+                        .topic(TOPIC_CONSULTAR_PENDIENTES_CAMPANA)
+                        .numberOfTasks(5)
+                        .lockDuration(Duration.ofMinutes(2))
+                        .acquireAndLock();
+
+        if (mostrarSiCero || !trabajos.isEmpty()) {
+            System.out.println(
+                    "[Worker 5] Trabajos recibidos: " + trabajos.size());
+        }
+
+        for (AcquiredExternalWorkerJob trabajo : trabajos) {
+            try {
+                Map<String, Object> vars = trabajo.getVariables();
+
+                String identificadorCampana = leerTexto(
+                        vars, "identificadorCampana", "");
+
+                if (identificadorCampana.isBlank()) {
+                    throw new IllegalArgumentException(
+                            "Falta identificadorCampana en Flowable.");
+                }
+
+                String ruta = "/api/clientes/campanas/"
+                        + java.net.URLEncoder.encode(
+                                identificadorCampana,
+                                java.nio.charset.StandardCharsets.UTF_8)
+                        + "/pendientes";
+
+                HttpResponse<String> respuesta =
+                        enviarPeticionServicio(
+                                clienteHttp, "GET", ruta, null);
+
+                if (respuesta.statusCode() != 200) {
+                    throw new IllegalStateException(
+                            "Error REST HTTP "
+                                    + respuesta.statusCode()
+                                    + ": " + respuesta.body());
+                }
+
+                JsonNode json = mapper.readTree(respuesta.body());
+                JsonNode campo = json.path("clientesPendienteCampana");
+
+                if (!campo.isBoolean()) {
+                    throw new IllegalStateException(
+                            "La respuesta no contiene un booleano "
+                                    + "clientesPendienteCampana.");
+                }
+
+                boolean hayPendientes = campo.asBoolean();
+
+                System.out.println(
+                        "[Worker 5] Campana: " + identificadorCampana);
+                System.out.println(
+                        "[Worker 5] Clientes pendientes: " + hayPendientes);
+
+
+worker.createCompletionBuilder(trabajo)
+        .variable("clientesPendienteCampana", hayPendientes)
+        .complete();
+
+
+                System.out.println(
+                        "[Worker 5] Tarea completada correctamente.");
+
+            } catch (Exception e) {
+                reportarFalloFlowable(
+                        worker,
+                        trabajo,
+                        "Error al ejecutar Worker 5: "
+                                + e.getMessage(),
+                        e.toString());
+            }
+        }
+    }
+
+
     private static int inferirTipoMascota(String consulta, String observaciones) {
         String texto = (consulta + " " + observaciones).toUpperCase();
         if (texto.contains("GAT")) {
@@ -732,7 +859,7 @@ private static void procesarSeleccionarClientesCampana(
         return 2; // Perro Mediano
     }
 
-   
+
     private static HttpResponse<String> enviarPeticionServicio(
             HttpClient cliente,
             String metodo,

@@ -24,11 +24,23 @@ final class RegistroFlowableJakarta {
     private static final String TAREA_ATENCION = "FormTask_3";
     private static final String TAREA_SEGUIMIENTO = "FormTask_5";
 
+
     private static final List<String> OBLIGATORIOS = List.of(
-            "clienteNombre", "clienteTelefono", "clienteCanalContacto",
-            "clienteConsultaRealizada", "mascotaNombre");
+        "clienteNombre",
+        "clienteTelefono",
+        "clienteCanalContacto",
+        "clienteConsultaRealizada",
+        "mascotaNombre",
+        "especieMascota",
+        "tamanoMascota"
+    );
+
     private static final List<String> OPCIONALES = List.of(
-            "clienteCorreo", "mascotaCumpleano", "mascotaObservaciones");
+        "clienteCorreo",
+        "mascotaCumpleano",
+        "mascotaObservaciones"
+    );
+
 
     private final ObjectMapper json = new ObjectMapper();
     private final HttpClient http = HttpClient.newBuilder()
@@ -98,7 +110,27 @@ final class RegistroFlowableJakarta {
 
         variables.add(Map.of(
                 "name", "clienteAutoriza",
-                "value", datos.path("clienteAutoriza").asBoolean()));
+                "value", datos.path("clienteAutoriza").asBoolean(false)));
+
+        // El formulario envía mascotaAlergia; el Worker puede consumir mascotaAlergias.
+        boolean mascotaTieneAlergia = datos.path("mascotaTieneAlergia").asBoolean(false);
+        String mascotaAlergias = datos.path("mascotaAlergias").asText("").trim();
+        if (mascotaAlergias.isEmpty()) {
+            mascotaAlergias = datos.path("mascotaAlergia").asText("").trim();
+        }
+
+        if (mascotaTieneAlergia && mascotaAlergias.isBlank()) {
+            return Response.status(400)
+                    .entity(Map.of("mensaje", "Debes indicar las alergias de la mascota."))
+                    .build();
+        }
+
+        variables.add(Map.of(
+                "name", "mascotaTieneAlergia",
+                "value", mascotaTieneAlergia));
+        variables.add(Map.of(
+                "name", "mascotaAlergias",
+                "value", mascotaTieneAlergia ? mascotaAlergias : ""));
 
         try {
             String filtro = "?processDefinitionKey=" + PROCESO
@@ -155,17 +187,14 @@ final class RegistroFlowableJakarta {
                             "mensaje", "Se interrumpió la conexión con Flowable. Intenta de nuevo."))
                     .build();
 
-     
-} catch (IOException e) {
-    System.err.println("Error en el registro Flowable: " + e.getMessage());
-
-    return Response.status(502)
-            .entity(Map.of(
-                    "mensaje", "No pudimos enviar tu consulta en este momento. Intenta nuevamente más tarde."))
-            .build();
-         }
-
-} 
+        } catch (IOException e) {
+            System.err.println("Error en el registro Flowable: " + e.getMessage());
+            return Response.status(502)
+                    .entity(Map.of(
+                            "mensaje", "No pudimos enviar tu consulta en este momento. Intenta nuevamente más tarde."))
+                    .build();
+        }
+    }
     /**
      * Avanza en Flowable OSS las tareas de atencion (FormTask_3) y seguimiento
      * comercial (FormTask_5),
@@ -274,7 +303,7 @@ final class RegistroFlowableJakarta {
 
                 HttpResponse<String> respuesta = http.send(solicitud.build(), HttpResponse.BodyHandlers.ofString());
                 if (respuesta.statusCode() >= 200 && respuesta.statusCode() < 300) {
-                    
+
                     return respuesta.body().isBlank() ? json.nullNode() : json.readTree(respuesta.body());
                 }
                 ultimoError = new IOException(base + ruta + " respondió HTTP " + respuesta.statusCode());

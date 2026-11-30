@@ -146,7 +146,7 @@ public class BaseDatos {
                     );
                     """);
             cargarDatosBaseSiVacio(conn);
-            System.out.println("Base de datos SQLite inicializada correctamente (peluditos.db).");
+            System.out.println("Base de datos SQLite inicializada correctamente (" + DB_URL + ").");
 
         } catch (SQLException e) {
             throw new RuntimeException("Error al inicializar la base de datos SQLite", e);
@@ -203,6 +203,43 @@ public class BaseDatos {
         }
     }
 
+
+    // Busca el ID real de la combinación seleccionada, sin depender de IDs fijos.
+    private static int buscarTipoMascota(
+            Connection conn, String especie, String tamano) throws SQLException {
+        if (especie == null || especie.isBlank() || tamano == null || tamano.isBlank()) {
+            throw new IllegalArgumentException("Debes indicar la especie y el tamaño de la mascota");
+        }
+
+        String especieNormalizada = java.text.Normalizer.normalize(
+                especie.trim(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        String tamanoNormalizado = java.text.Normalizer.normalize(
+                tamano.trim(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+
+        String sql = """
+                SELECT MASCOTA_TIPO_ID
+                FROM TABLA_TIPO_MASCOTA
+                WHERE LOWER(TRIM(MASCOTA_ESPECIE)) = LOWER(?)
+                  AND LOWER(TRIM(MASCOTA_TAMANO)) = LOWER(?)
+                ORDER BY MASCOTA_TIPO_ID
+                LIMIT 1
+                """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, especieNormalizada);
+            ps.setString(2, tamanoNormalizado);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("MASCOTA_TIPO_ID");
+                }
+            }
+        }
+        throw new IllegalArgumentException(
+                "No existe la combinación de especie y tamaño seleccionada: "
+                + especie + " / " + tamano);
+    }
+
     public static Map<String, Object> guardarClienteYMascota(RegistroClienteRequest req) throws SQLException {
           if (req == null || req.clienteNombre() == null || req.clienteNombre().isBlank()) {
             throw new IllegalArgumentException("El nombre del cliente es obligatorio");
@@ -252,7 +289,20 @@ public class BaseDatos {
                   ) VALUES (?, ?, ?, ?, ?, ?, ?)
                   """;
 
-                    int tipoId = (req.mascotaTipoId() != null && req.mascotaTipoId() > 0) ? req.mascotaTipoId() : 1;
+                    // Los selectores tienen prioridad; el ID anterior se conserva como respaldo
+                    // para solicitudes antiguas que todavía no envían especie/tamaño.
+                    boolean tieneEspecie = req.especieMascota() != null
+                            && !req.especieMascota().isBlank();
+                    boolean tieneTamano = req.tamanoMascota() != null
+                            && !req.tamanoMascota().isBlank();
+                    if (tieneEspecie != tieneTamano) {
+                        throw new IllegalArgumentException(
+                                "Debes indicar tanto la especie como el tamaño de la mascota");
+                    }
+                    int tipoId = tieneEspecie
+                            ? buscarTipoMascota(conn, req.especieMascota(), req.tamanoMascota())
+                            : (req.mascotaTipoId() != null && req.mascotaTipoId() > 0
+                                    ? req.mascotaTipoId() : 1);
                     try (PreparedStatement psMascota = conn.prepareStatement(sqlMascota,
                             Statement.RETURN_GENERATED_KEYS)) {
 
@@ -294,7 +344,7 @@ psMascota.executeUpdate();
                 resultado.put("clienteId", clienteId);
                 resultado.put("mascotaId", mascotaId);
                 return resultado;
-            } catch (SQLException ex) {
+            } catch (SQLException | RuntimeException ex) {
                 conn.rollback();
                 throw ex;
             }
@@ -445,8 +495,26 @@ public record RegistroClienteRequest(
         String mascotaObservaciones,
         Boolean mascotaTieneAlergia,
         String mascotaAlergias,
-        String flowableCasoId) {
-     }
+        String flowableCasoId,
+        String especieMascota,
+        String tamanoMascota) {
+
+        // Permite mantener las llamadas antiguas que construyen el record con 16 campos.
+        public RegistroClienteRequest(
+                String clienteNombre, String clienteTelefono, String clienteCorreo,
+                String clienteCanalContacto, String clienteFechaConsulta,
+                String clienteConsultaRealizada, String clienteEstadoCompra,
+                Boolean clienteAutoriza, String clienteObservaciones,
+                String mascotaNombre, Integer mascotaTipoId, String mascotaCumpleano,
+                String mascotaObservaciones, Boolean mascotaTieneAlergia,
+                String mascotaAlergias, String flowableCasoId) {
+            this(clienteNombre, clienteTelefono, clienteCorreo, clienteCanalContacto,
+                    clienteFechaConsulta, clienteConsultaRealizada, clienteEstadoCompra,
+                    clienteAutoriza, clienteObservaciones, mascotaNombre, mascotaTipoId,
+                    mascotaCumpleano, mascotaObservaciones, mascotaTieneAlergia,
+                    mascotaAlergias, flowableCasoId, null, null);
+        }
+    }
     public static boolean reservarCampanaCliente(
             String identificadorCampana,
             int clienteId,
@@ -506,6 +574,150 @@ public record RegistroClienteRequest(
             return ps.executeUpdate() == 1;
         }
     }
+
+
+public static boolean finalizarSeguimientoCampana(
+        String identificadorCampana,
+        int clienteId) throws SQLException {
+
+    if (identificadorCampana == null ||
+            identificadorCampana.isBlank() ||
+            clienteId <= 0) {
+        throw new IllegalArgumentException(
+                "Datos de campaña no válidos");
+    }
+
+    String sql = """
+            UPDATE TABLA_CAMPANA_CLIENTE
+            SET ESTADO = 'FINALIZADA'
+            WHERE CAMPANA_IDENTIFICADOR = ?
+              AND CLIENTE_ID = ?
+              AND ESTADO = 'INICIADA'
+            """;
+
+    try (Connection conn = conectar();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, identificadorCampana.trim());
+        ps.setInt(2, clienteId);
+
+        return ps.executeUpdate() == 1;
+    }
+}
+
+
+public static boolean guardarSeguimientoCampana(
+        String identificadorCampana,
+        int clienteId,
+        boolean compraRealizada,
+        String clienteEstadoCompra,
+        String clienteObservaciones) throws SQLException {
+
+    if (identificadorCampana == null ||
+            identificadorCampana.isBlank() ||
+            clienteId <= 0) {
+        throw new IllegalArgumentException(
+                "Datos de campana no validos");
+    }
+
+    String estadoCompra = clienteEstadoCompra;
+
+    if (estadoCompra == null || estadoCompra.isBlank()) {
+        estadoCompra = compraRealizada
+                ? "Campana: compra realizada"
+                : "Campana: sin compra";
+    }
+
+    String actualizarCliente = """
+            UPDATE TABLA_CLIENTE
+            SET CLIENTE_ESTADO_COMPRA = ?,
+                CLIENTE_OBSERVACIONES = ?
+            WHERE CLIENTE_ID = ?
+            """;
+
+    String finalizarCampana = """
+            UPDATE TABLA_CAMPANA_CLIENTE
+            SET ESTADO = 'FINALIZADA'
+            WHERE CAMPANA_IDENTIFICADOR = ?
+              AND CLIENTE_ID = ?
+              AND ESTADO = 'INICIADA'
+              AND FLOWABLE_INSTANCIA_ID IS NOT NULL
+            """;
+
+    try (Connection conn = conectar()) {
+
+        conn.setAutoCommit(false);
+
+        try {
+            // Primero verificar y finalizar la reserva correcta.
+            try (PreparedStatement ps =
+                    conn.prepareStatement(finalizarCampana)) {
+
+                ps.setString(1, identificadorCampana.trim());
+                ps.setInt(2, clienteId);
+
+                if (ps.executeUpdate() != 1) {
+                    throw new IllegalStateException(
+                            "No existe una campana INICIADA para este cliente");
+                }
+            }
+
+            // Actualizar el seguimiento comercial.
+            try (PreparedStatement ps =
+                    conn.prepareStatement(actualizarCliente)) {
+
+                ps.setString(1, estadoCompra);
+                ps.setString(2, clienteObservaciones);
+                ps.setInt(3, clienteId);
+
+                if (ps.executeUpdate() != 1) {
+                    throw new IllegalStateException(
+                            "No se pudo actualizar el cliente");
+                }
+            }
+
+            // Confirmar ambas operaciones.
+            conn.commit();
+            return true;
+
+        } catch (SQLException | RuntimeException e) {
+            conn.rollback();
+            throw e;
+        }
+    }
+}
+
+
+    /**
+     * Indica si existen reservas pendientes registradas para esta campaña.
+     * No confirma que todos los clientes elegibles hayan sido contactados.
+     */
+    public static boolean hayClientesPendientesCampana(
+            String identificadorCampana) throws SQLException {
+
+        if (identificadorCampana == null || identificadorCampana.isBlank()) {
+            throw new IllegalArgumentException(
+                    "El identificador de campana es obligatorio");
+        }
+
+        String sql = """
+                SELECT COUNT(*) AS pendientes
+                FROM TABLA_CAMPANA_CLIENTE
+                WHERE CAMPANA_IDENTIFICADOR = ?
+                  AND ESTADO IN ('RESERVADA', 'INICIADA', 'PENDIENTE')
+                """;
+
+        try (Connection conn = conectar();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, identificadorCampana.trim());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt("pendientes") > 0;
+            }
+        }
+    }
+
     public static Map<String, Object> consultarReservaCampana(
             String businessKey) throws SQLException {
 

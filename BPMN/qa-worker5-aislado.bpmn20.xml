@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+    xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:flowable="http://flowable.org/bpmn"
+    xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+    xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+    xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+    targetNamespace="http://peluditos.cl/qa">
+
+  <process id="qaWorker5Aislado"
+           name="QA - Prueba aislada Worker 5"
+           isExecutable="true">
+
+    <startEvent id="InicioQA" />
+
+    <serviceTask
+        id="ConsultarPendientesQA"
+        name="Consultar pendientes de campaña QA"
+        flowable:type="external-worker"
+        flowable:topic="consultar-pendientes-campana" />
+
+    <endEvent id="FinQA" />
+
+    <sequenceFlow id="FlujoQA1"
+                  sourceRef="InicioQA"
+                  targetRef="ConsultarPendientesQA" />
+
+    <sequenceFlow id="FlujoQA2"
+                  sourceRef="ConsultarPendientesQA"
+                  targetRef="FinQA" />
+
+  </process>
+
+  <bpmndi:BPMNDiagram id="DiagramaQA">
+    <bpmndi:BPMNPlane id="PlanoQA"
+                      bpmnElement="qaWorker5Aislado">
+
+      <bpmndi:BPMNShape id="FormaInicioQA"
+                        bpmnElement="InicioQA">
+        <omgdc:Bounds x="100" y="150"
+                      width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="FormaWorker5QA"
+                        bpmnElement="ConsultarPendientesQA">
+        <omgdc:Bounds x="200" y="128"
+                      width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="FormaFinQA"
+                        bpmnElement="FinQA">
+        <omgdc:Bounds x="390" y="150"
+                      width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="FlechaQA1"
+                       bpmnElement="FlujoQA1">
+        <omgdi:waypoint x="136" y="168" />
+        <omgdi:waypoint x="200" y="168" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="FlechaQA2"
+                       bpmnElement="FlujoQA2">
+        <omgdi:waypoint x="320" y="168" />
+        <omgdi:waypoint x="390" y="168" />
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+
+</definitions>

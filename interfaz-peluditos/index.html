@@ -1,10 +1,13 @@
+
 <!doctype html>
 <html lang="es-CL">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>Registro y seguimiento de clientes | Peluditos Pet Chile</title>
+
   <link rel="stylesheet" href="estilos.css">
   <script src="app.js" defer></script>
 </head>
@@ -19,6 +22,7 @@
     <p>Ingresa los datos del cliente y su mascota. Los campos marcados con * son obligatorios.</p>
 
     <form id="registro">
+
       <fieldset>
         <legend>Datos del cliente</legend>
 
@@ -42,7 +46,11 @@
         </select>
 
         <label for="clienteConsultaRealizada">¿Qué consultó? *</label>
-        <textarea id="clienteConsultaRealizada" name="clienteConsultaRealizada" rows="3" required></textarea>
+        <textarea
+          id="clienteConsultaRealizada"
+          name="clienteConsultaRealizada"
+          rows="3"
+          required></textarea>
 
         <label>
           <input name="clienteAutoriza" type="checkbox">
@@ -56,14 +64,60 @@
         <label for="mascotaNombre">Nombre *</label>
         <input id="mascotaNombre" name="mascotaNombre" required>
 
+        <!-- SELECTOR DE ESPECIE -->
+        <label for="especieMascota">Especie de la mascota *</label>
+        <select id="especieMascota" name="especieMascota" required>
+          <option value="">Seleccione una especie</option>
+          <option value="Perro">Perro</option>
+          <option value="Gato">Gato</option>
+          <option value="Otro">Otro</option>
+        </select>
+
+        <!-- SELECTOR DE TAMAÑO -->
+        <label for="tamanoMascota">Tamaño de la mascota *</label>
+        <select id="tamanoMascota" name="tamanoMascota" required>
+          <option value="">Seleccione un tamaño</option>
+          <option value="Pequeno">Pequeño</option>
+          <option value="Mediano">Mediano</option>
+          <option value="Grande">Grande</option>
+        </select>
+
         <label for="mascotaCumpleano">Cumpleaños</label>
-        <input id="mascotaCumpleano" name="mascotaCumpleano" type="date">
+        <input
+          id="mascotaCumpleano"
+          name="mascotaCumpleano"
+          type="date">
+
+        <!-- CHECKBOX DE ALERGIAS -->
+        <label for="mascotaTieneAlergia">
+          <input
+            id="mascotaTieneAlergia"
+            name="mascotaTieneAlergia"
+            type="checkbox">
+          ¿La mascota tiene alguna alergia?
+        </label>
+
+        <!-- CAMPO CONDICIONAL DE ALERGIAS -->
+        <div id="contenedorMascotaAlergia" hidden>
+          <label for="mascotaAlergia">¿Qué alergias tiene? *</label>
+          <textarea
+            id="mascotaAlergia"
+            name="mascotaAlergia"
+            rows="2"
+            placeholder="Ejemplo: alergia al pollo"></textarea>
+        </div>
 
         <label for="mascotaObservaciones">Observaciones</label>
-        <textarea id="mascotaObservaciones" name="mascotaObservaciones" rows="2"></textarea>
+        <textarea
+          id="mascotaObservaciones"
+          name="mascotaObservaciones"
+          rows="2"></textarea>
       </fieldset>
 
-      <button id="revisar" type="submit" disabled>Revisar datos</button>
+      <button id="revisar" type="submit" disabled>
+        Revisar datos
+      </button>
+
       <button type="reset">Limpiar</button>
     </form>
 
@@ -73,14 +127,48 @@
 
       <dl id="datos"></dl>
 
-      <button id="volver" type="button">Volver a editar</button>
-      <button id="enviar" type="button">Confirmar y enviar</button>
+      <button id="volver" type="button">
+        Volver a editar
+      </button>
+
+      <button id="enviar" type="button">
+        Confirmar y enviar
+      </button>
     </section>
 
     <p id="estado-registro" role="status"></p>
-
-    
   </main>
+
+  <!-- MOSTRAR U OCULTAR CAMPO DE ALERGIAS -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const checkbox = document.getElementById("mascotaTieneAlergia");
+      const contenedor = document.getElementById("contenedorMascotaAlergia");
+      const campo = document.getElementById("mascotaAlergia");
+      const formulario = document.getElementById("registro");
+
+      function actualizarAlergias() {
+        const tieneAlergia = checkbox.checked;
+
+        contenedor.hidden = !tieneAlergia;
+        campo.required = tieneAlergia;
+        campo.disabled = !tieneAlergia;
+
+        if (!tieneAlergia) {
+          campo.value = "";
+        }
+      }
+
+      checkbox.addEventListener("change", actualizarAlergias);
+
+      formulario.addEventListener("reset", function () {
+        checkbox.checked = false;
+        actualizarAlergias();
+      });
+
+      actualizarAlergias();
+    });
+  </script>
 </body>
 
 </html>

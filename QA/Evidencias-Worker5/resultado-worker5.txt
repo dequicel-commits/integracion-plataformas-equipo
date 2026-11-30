@@ -1,0 +1,24 @@
+﻿PELUDITOS PET CHILE - ENTREGA FINAL
+PRUEBA FUNCIONAL WORKER 5
+
+Fecha: 30-11-2026
+
+Proceso QA: qaWorker5Aislado
+Instancia: d5aad314-ec8a-11f1-a84e-28f52b9c2cb1
+
+Worker: consultar-pendientes-campana
+
+Variable: clientesPendienteCampana
+Tipo: boolean
+Valor: false
+Scope: global
+
+Inicio: 2026-11-30T06:54:05.958Z
+Fin: 2026-11-30T06:56:14.589Z
+
+RESULTADO:
+El Worker 5 completo su tarea correctamente.
+Flowable registro la variable clientesPendienteCampana.
+La instancia QA finalizo correctamente.
+
+ESTADO: PRUEBA EXITOSA
