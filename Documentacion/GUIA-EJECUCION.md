@@ -1,30 +1,48 @@
-# Guía de ejecución y configuración — Peluditos Pet Chile (Entrega 4)
+# Guía de ejecución y configuración - Peluditos Pet Chile
 
-**Asignatura:** Integración de Plataformas — IPLACEX  
+**Asignatura:** Integración de Plataformas - IPLACEX  
 **Grupo:** 3  
-**Entrega:** Examen final — Entrega 4 (noviembre de 2026)
+**Entrega:** Entrega 4 - Examen final  
+**Fecha:** 30 de noviembre de 2026
 
 ## 1. Objetivo
 
-Explicar cómo preparar, configurar, ejecutar y verificar la solución Peluditos Pet Chile. El proyecto integra una interfaz HTML/CSS/JavaScript, servicios Java Jakarta REST (Jersey/Grizzly), dos External Workers, Flowable OSS 7.2 y bases de datos relacionales con responsabilidades distintas: **SQLite** almacena la información comercial y **H2**, en la configuración local verificada, almacena información del motor Flowable.
+Esta guía tiene como finalidad explicar los pasos necesarios para preparar, configurar, ejecutar y comprobar el funcionamiento del sistema Peluditos Pet Chile.
 
-Las rutas comerciales **«Compra realizada»** y **«Sin compra»** fueron probadas en un computador con Windows. También se comprobó que el historial de Flowable se conserva después de reiniciar Tomcat y que los registros comerciales persisten después de reiniciar Jakarta REST. **La instalación completa en otro computador aún no se ha verificado**.
+La solución está compuesta por una interfaz web propia, servicios Jakarta REST, Flowable OSS, cinco External Workers y dos bases de datos con diferentes responsabilidades.
 
-## 2. Requisitos y herramientas
+El sistema permite registrar clientes y mascotas, realizar el seguimiento comercial y gestionar promociones de cumpleaños, fechas especiales y otras oportunidades comerciales.
 
-| Herramienta | Versión o configuración de referencia | Uso |
-|---|---|---|
-| Java JDK | 21 en las pruebas de Entrega 4; los proyectos Maven compilan con `release=17` | Ejecución y compilación de Java |
-| Apache Maven | 3.9.16 en las pruebas de Entrega 4 | Compilación y ejecución |
-| Jakarta REST | Jersey / Grizzly | API REST en el puerto 7072 |
-| SQLite JDBC | Dependencia Maven del proyecto | Persistencia comercial |
-| Flowable OSS | 7.2.0 | Motor BPMN y API de tareas externas |
-| Apache Tomcat | 10.1 | Contenedor de `flowable-rest.war` |
-| H2 | Base de datos configurada en Flowable REST | Persistencia del motor BPMN |
-| Git y GitHub | Git for Windows / repositorio compartido | Código, evidencias e historial |
-| PowerShell y VS Code | Windows 11 en el entorno probado | Terminal y edición |
+## 2. Requisitos de software
 
-Verificar desde PowerShell:
+| Herramienta | Versión de referencia |
+|---|---|
+| Java JDK | 17 |
+| Apache Maven | 3.10.0 |
+| Flowable OSS | 7.2.0 |
+| Apache Tomcat | 10.1.60 |
+| Jakarta REST | Jersey 3.1.11 |
+| SQLite JDBC | 3.47.1.0 |
+| H2 | Base de datos del motor Flowable |
+| Git | Control de versiones |
+| Visual Studio Code | Editor de código opcional |
+| Navegador web | Edge, Chrome o equivalente |
+
+Los proyectos Maven están configurados para compilar con Java 17. También se realizaron pruebas anteriores utilizando JDK 21.
+
+### 2.1. Sistema operativo y terminal
+
+Durante las pruebas de integración se utilizó Windows 11.
+
+Los comandos de esta guía están preparados para Windows y PowerShell. Pueden ejecutarse directamente desde una ventana de PowerShell o desde la terminal integrada de Visual Studio Code, utilizando el perfil PowerShell.
+
+Para otros sistemas operativos, los comandos deberán adaptarse según el entorno.
+
+Visual Studio Code no es obligatorio para ejecutar el sistema.
+
+### 2.2. Verificar las herramientas
+
+Antes de continuar, comprobar que Java, Maven y Git estén instalados correctamente.
 
 ```powershell
 java -version
@@ -32,143 +50,82 @@ mvn -version
 git --version
 ```
 
-**Compatibilidad:** los proyectos compilan para Java 17, aunque en las pruebas de Entrega 4 se utilizó JDK 21. Los comandos siguientes están escritos para PowerShell; en otros sistemas operativos deberán adaptarse.
+## 3. Descargar el proyecto
 
-## 3. Estructura del repositorio y descarga
-
-```text
-integracion-plataformas-equipo/
-├── README.md
-├── BPMN/
-├── interfaz-peluditos/
-├── servicio-peluditos/
-├── external-worker-peluditos/
-├── Arquitectura/
-├── Documentacion/
-│   └── GUIA-EJECUCION.md
-├── Evidencias/
-│   └── Implementacion/
-│       └── Entrega-4/
-├── Actas/
-└── Videos/
-```
-
-Desde una carpeta elegida para el proyecto:
+Abrir una terminal desde la ubicación donde se desea guardar el proyecto y ejecutar:
 
 ```powershell
 git clone https://github.com/dequicel-commits/integracion-plataformas-equipo.git
+
 cd integracion-plataformas-equipo
 ```
 
-Si el proyecto ya está clonado y tiene modificaciones locales, comprobar `git status` antes de actualizar para no sobrescribir trabajo pendiente. Trabajar con una copia de respaldo de la base de datos cuando se realicen pruebas destructivas.
+La versión integrada del proyecto se encuentra en la rama `main`.
 
-## 4. Componentes principales
-
-### 4.1. Interfaz web
-
-Pantallas de registro de consultas, panel de la emprendedora, listado de clientes y seguimiento comercial. El servidor Jakarta REST entrega los archivos HTML y expone los servicios a los que se conecta JavaScript.
-
-### 4.2. Servicios Jakarta REST
-
-La clase principal es `cl.iplacex.peluditos.ServidorJakarta`. Se utilizó el puerto `7072`. Los servicios registran clientes y mascotas, consultan registros comerciales y actualizan el seguimiento. La ruta de la interfaz puede configurarse con `PELU_INTERFAZ_PATH`.
-
-### 4.3. Flowable OSS
-
-Flowable REST se ejecutó mediante Tomcat, en `http://localhost:8080/flowable-rest`. La clave del proceso ejecutado es `peluditosPetChileTOBE12`.
-
-### 4.4. External Workers
-
-- **Worker 1 (`guardar-cliente-peluditos`):** consume tareas de Flowable y solicita a Jakarta REST el registro del cliente y su mascota en SQLite.
-- **Worker 2 (`actualizar-seguimiento-peluditos`):** consume tareas de seguimiento y solicita a Jakarta REST la actualización del estado comercial.
-
-### 4.5. Bases de datos
-
-- **SQLite:** guarda clientes, mascotas, tipos de mascota, productos y seguimiento comercial.
-- **H2:** según la configuración local observada, guarda el estado e historial del motor Flowable. La base H2 es independiente de `peluditos.db`.
-
-## 5. Configuración externa y portabilidad
-
-Las variables de entorno se establecen **en la terminal donde se ejecuta cada componente**. Una variable establecida en una ventana PowerShell no se comparte automáticamente con otra.
-
-### 5.1. Servicio Jakarta REST
-
-| Variable | Función | Ejemplo local |
-|---|---|---|
-| `PELU_HOST` | Dirección de escucha del servidor | `localhost` |
-| `PELU_PORT` | Puerto del servidor | `7072` |
-| `PELU_DB_PATH` | Ruta de SQLite | Ruta completa de `peluditos.db` |
-| `PELU_INTERFAZ_PATH` | Ruta de los archivos HTML | `../interfaz-peluditos` |
-| `FLOWABLE_REST_URL` | API general de Flowable | `http://127.0.0.1:8080/flowable-rest/service` |
-| `FLOWABLE_USER` | Usuario REST de Flowable | `rest-admin` |
-| `FLOWABLE_PASSWORD` | Contraseña REST | Ingresada de forma privada |
-
-**Ejemplo:** abrir PowerShell desde la **raíz del repositorio** y ejecutar:
+Si el repositorio ya está descargado, revisar primero los cambios locales mediante:
 
 ```powershell
-cd servicio-peluditos
-$env:PELU_HOST = "localhost"
-$env:PELU_PORT = "7072"
-$env:PELU_DB_PATH = (Join-Path (Get-Location) "peluditos.db")
-$env:PELU_INTERFAZ_PATH = (Resolve-Path "..\interfaz-peluditos").Path
-$env:FLOWABLE_REST_URL = "http://127.0.0.1:8080/flowable-rest/service"
-$env:FLOWABLE_USER = "rest-admin"
-$credencial = Get-Credential -UserName "rest-admin" -Message "Credenciales REST de Flowable"
-$env:FLOWABLE_PASSWORD = $credencial.GetNetworkCredential().Password
+git status
 ```
 
-La carpeta de la interfaz debe existir para que `Resolve-Path` funcione. Para mantener la misma base SQLite en sucesivos arranques, utilizar **siempre la misma ruta** `PELU_DB_PATH`.
+Esto permite evitar la pérdida de modificaciones pendientes.
 
-### 5.2. External Workers
+### 3.1. Estructura del repositorio
 
-| Variable | Función | Ejemplo local |
-|---|---|---|
-| `FLOWABLE_API_URL` | API específica de trabajos externos | `http://127.0.0.1:8080/flowable-rest/external-job-api` |
-| `FLOWABLE_USER` | Usuario de Flowable | `rest-admin` |
-| `FLOWABLE_PASSWORD` | Contraseña REST | Ingresada de forma privada |
-| `SERVICIO_PELUDITOS_URL` | URL del servicio Jakarta REST | `http://localhost:7072` |
+| Carpeta | Contenido |
+|---|---|
+| BPMN | Modelos y proceso ejecutable |
+| Arquitectura | Diagramas de arquitectura |
+| interfaz-peluditos | Interfaz HTML, CSS y JavaScript |
+| servicio-peluditos | Servicios Jakarta REST y persistencia SQLite |
+| external-worker-peluditos | Aplicación Java de los cinco Workers |
+| Documentacion | Documentación técnica y funcional |
+| Evidencias | Capturas y resultados de pruebas |
+| Actas | Registros de coordinación |
+| Videos | Material audiovisual del proyecto |
 
-En una **segunda ventana PowerShell**, desde la raíz del repositorio:
+## 4. Arquitectura de la solución
+
+![Arquitectura Peluditos Entrega 4](../Arquitectura/Arquitectura_Peluditos_Entrega4.png)
+
+La arquitectura está organizada en cuatro componentes principales:
+
+- Interfaces web.
+- Servicios e integración.
+- Automatización mediante External Workers.
+- Bases de datos.
+
+Jakarta REST permite comunicar la interfaz web con SQLite y Flowable OSS.
+
+Los External Workers adquieren los trabajos generados por Flowable, realizan las operaciones correspondientes mediante los servicios REST y notifican sus resultados al motor BPMN.
+
+Los parámetros necesarios para comunicar los componentes se configuran mediante variables de entorno.
+
+## 5. Preparación de Flowable OSS
+
+Para ejecutar el motor de procesos se requiere Apache Tomcat 10.1 y el archivo `flowable-rest.war` correspondiente a Flowable OSS 7.2.0.
+
+### 5.1. Instalación
+
+1. Descargar y descomprimir Apache Tomcat.
+2. Obtener el archivo `flowable-rest.war` de Flowable OSS.
+3. Copiar el archivo WAR dentro de la carpeta `webapps` de Tomcat.
+4. Configurar la base de datos y las credenciales de Flowable.
+5. Iniciar Apache Tomcat.
+
+En Windows, Tomcat puede iniciarse desde su carpeta `bin` utilizando:
 
 ```powershell
-cd external-worker-peluditos
-$env:FLOWABLE_API_URL = "http://127.0.0.1:8080/flowable-rest/external-job-api"
-$env:FLOWABLE_USER = "rest-admin"
-$env:SERVICIO_PELUDITOS_URL = "http://localhost:7072"
-$credencial = Get-Credential -UserName "rest-admin" -Message "Credenciales REST de Flowable"
-$env:FLOWABLE_PASSWORD = $credencial.GetNetworkCredential().Password
+.\startup.bat
 ```
 
-**Importante:** para las pruebas de Entrega 4 se ejecutó el programa con `-Dexec.args=--loop` para que siga consultando tareas. No depender solamente de una variable `WORKER_LOOP` sin verificar en el código que se implemente.
+Si se presentan problemas con el inicio, comprobar las variables de Java y Tomcat, además de la disponibilidad del puerto 8080.
 
-### 5.3. Seguridad
+### 5.2. Configuración de la base de datos de Flowable
 
-No subir al repositorio contraseñas, tokens ni archivos de configuración que contengan secretos. Evitar credenciales incrustadas en comandos compartidos. Las credenciales predeterminadas de una instalación de prueba de Flowable deben reemplazarse antes de exponer el servicio fuera del entorno local.
+Durante las pruebas locales se utilizó H2 con almacenamiento persistente.
 
-## 6. Iniciar Flowable OSS y desplegar BPMN
-
-1. Iniciar Apache Tomcat 10.1 con `flowable-rest.war` desplegado.
-2. Confirmar que Flowable REST responde. Desde PowerShell:
-
-```powershell
-$credencial = Get-Credential -UserName "rest-admin" -Message "Credenciales REST de Flowable"
-Invoke-WebRequest -Uri "http://localhost:8080/flowable-rest/service/management/engine" -Credential $credencial -UseBasicParsing | Select-Object StatusCode
-```
-
-Se espera `StatusCode : 200` cuando el servicio está operativo y el usuario tiene permisos.
-
-3. **Solo si el proceso aún no está desplegado**, desplegar el archivo BPMN desde la raíz del repositorio:
-
-```powershell
-curl.exe -i -u rest-admin -F "file=@BPMN/peluditos-integracion-oss-entrega2.bpmn20.xml" "http://127.0.0.1:8080/flowable-rest/service/repository/deployments"
-```
-
-El cliente `curl.exe` solicitará la contraseña; no escribirla directamente en la guía. Se espera **HTTP 201 Created** al desplegar correctamente. Evitar despliegues repetidos si ya está instalada la versión requerida.
-
-**Nota:** el archivo ejecutable conserva `entrega2` en su nombre, pero en las pruebas de Entrega 4 se utilizó con la clave `peluditosPetChileTOBE12` y los topics `guardar-cliente-peluditos` y `actualizar-seguimiento-peluditos`. No reemplazarlo automáticamente por otro diagrama BPMN sin verificar la compatibilidad.
-
-### 6.1. Persistencia de Flowable: configuración comprobada
-
-En la instalación local, `flowable-default.properties` contenía:
+La configuración de referencia utilizada en `flowable-default.properties` es:
 
 ```properties
 spring.datasource.url=jdbc:h2:~/flowable-db/ossdb;AUTO_SERVER=TRUE;AUTO_SERVER_PORT=9091;DB_CLOSE_DELAY=-1
@@ -176,179 +133,550 @@ flowable.database-schema-update=true
 flowable.history-level=full
 ```
 
-La expresión `~` corresponde al directorio personal de la **cuenta que ejecuta Tomcat**, que puede no ser la cuenta del usuario que inicia sesión en Windows. No eliminar ni mover los archivos de H2 sin un respaldo. En las pruebas de Entrega 4 se reinició Tomcat y se recuperaron los historiales finalizados de Max y Luna.
+La expresión `~` corresponde al directorio personal de la cuenta que ejecuta Tomcat.
 
-## 7. Compilar y ejecutar Jakarta REST y SQLite
+La base de datos H2 debe mantenerse en una ubicación persistente para conservar las instancias, tareas e historial de Flowable.
 
-Desde la terminal configurada en la sección 5.1, dentro de `servicio-peluditos`:
+No se deben eliminar sus archivos para reiniciar el sistema.
 
-```powershell
-mvn clean package
-mvn compile exec:java "-Dexec.mainClass=cl.iplacex.peluditos.ServidorJakarta"
-```
+### 5.3. Verificar Flowable REST
 
-Mantener la ventana abierta. Si `7072` ya está ocupado, identificar el proceso que lo utiliza antes de detenerlo; no cerrar procesos Java desconocidos.
-
-Comprobar desde otra terminal:
-
-```powershell
-curl.exe -i http://localhost:7072/api/seguimiento
-curl.exe -i http://localhost:7072/api/clientes
-```
-
-Una respuesta HTTP 200 comprueba que el servicio correspondiente responde. Si la base es nueva, la lista de clientes puede ser `[]`.
-
-## 8. Compilar y ejecutar los External Workers
-
-Desde la terminal configurada en la sección 5.2, dentro de `external-worker-peluditos`:
-
-```powershell
-mvn clean package
-mvn compile exec:java "-Dexec.mainClass=cl.iplacex.peluditos.App" "-Dexec.args=--loop"
-```
-
-Mantener la terminal abierta mientras se realizan registros y seguimientos. En las pruebas, el Worker 1 recibió una respuesta HTTP **201** al guardar clientes y el Worker 2 una respuesta HTTP **200** al actualizar seguimientos.
-
-La URL de adquisición de trabajos **no** es `/flowable-rest/service`; corresponde a `/flowable-rest/external-job-api`. Una URL equivocada puede impedir que el Worker reciba tareas.
-
-## 9. Abrir la interfaz web
-
-Con el servidor Jakarta REST funcionando:
-
-| Pantalla | URL |
-|---|---|
-| Registro de consultas | `http://localhost:7072/interfaz/index.html` |
-| Panel de la emprendedora | `http://localhost:7072/interfaz/emprendedora.html` |
-| Listado de clientes | `http://localhost:7072/interfaz/clientes.html` |
-| Seguimiento comercial | `http://localhost:7072/interfaz/seguimiento.html` |
-
-Si no se muestran las pantallas, comprobar `PELU_INTERFAZ_PATH`, el puerto de Jakarta REST y la existencia de los archivos HTML.
-
-## 10. Servicios web principales
-
-| Método y ruta | Uso |
-|---|---|
-| `POST /api/consultas/{referencia}` | Iniciar el caso en Flowable |
-| `POST /api/consultas/{casoId}/seguimiento` | Comunicar el seguimiento al proceso BPMN |
-| `POST /api/clientes` | Registrar cliente y mascota mediante Worker 1 |
-| `PUT /api/clientes/{id}/seguimiento` | Actualizar compra y observaciones mediante Worker 2 |
-| `GET /api/clientes` | Listar clientes y mascotas de SQLite |
-| `GET /api/seguimiento` | Consultar estado del servicio |
-
-## 11. Pruebas de los recorridos comerciales
-
-### 11.1. Registro
-
-1. Abrir `/interfaz/index.html`.
-2. Ingresar un cliente ficticio y los datos de su mascota.
-3. Enviar la consulta una sola vez y confirmar el mensaje de recepción.
-4. Revisar el Worker 1 y la respuesta de registro HTTP 201.
-5. Consultar `GET /api/clientes` y verificar el cliente y el `FLOWABLE_CASO_ID`.
-
-### 11.2. Seguimiento — compra y no compra
-
-1. Abrir `/interfaz/seguimiento.html` desde el panel de la emprendedora.
-2. Seleccionar un cliente registrado con seguimiento pendiente.
-3. Elegir **Sí — Compra realizada** o **No — Sin compra**.
-4. Escribir observaciones y enviar una sola vez.
-5. Revisar el Worker 2, la solicitud PUT y su respuesta HTTP 200.
-6. Consultar nuevamente `GET /api/clientes` para confirmar el nuevo estado.
-7. Consultar el historial Flowable para comprobar `endTime` de la instancia.
-
-### 11.3. Resultados comprobados el 26 de noviembre de 2026
-
-| Caso ficticio | Cliente ID | Mascota | Estado final | BPMN |
-|---|---:|---|---|---|
-| Cliente Prueba Entrega 4 | 1 | Max | Compra realizada | Finalizado |
-| Cliente Prueba Sin Compra | 2 | Luna | Sin compra | Finalizado |
-
-Historiales verificados:
-
-- Max: `2a8ecd0b-e9b5-11f1-8b8b-28f52b9c2cb1`, `endTime=2026-11-26T16:32:45.400Z`.
-- Luna: `b984889a-e9bc-11f1-8b8b-28f52b9c2cb1`, `endTime=2026-11-26T17:15:46.894Z`.
-
-Ambas instancias se recuperaron como finalizadas tras reiniciar Tomcat. Los registros SQLite fueron consultados con los estados esperados; también se comprobó que los datos comerciales permanecen disponibles al reiniciar Jakarta REST.
-
-### 11.4. Consulta del historial de Flowable
+Desde PowerShell:
 
 ```powershell
 $credencial = Get-Credential -UserName "rest-admin" -Message "Credenciales REST de Flowable"
-$casos = @(
-    @{ Nombre = "Max - Compra realizada"; Id = "2a8ecd0b-e9b5-11f1-8b8b-28f52b9c2cb1" },
-    @{ Nombre = "Luna - Sin compra"; Id = "b984889a-e9bc-11f1-8b8b-28f52b9c2cb1" }
-)
-foreach ($caso in $casos) {
-    $url = "http://localhost:8080/flowable-rest/service/history/historic-process-instances/$($caso.Id)"
-    $resultado = Invoke-RestMethod -Uri $url -Credential $credencial -Method Get
-    Write-Host "Proceso:" $caso.Nombre
-    Write-Host "Finalizado:" ($null -ne $resultado.endTime)
-    Write-Host "Fecha de finalizacion:" $resultado.endTime
-    Write-Host "----------------------------------------"
-}
+
+Invoke-WebRequest -Uri "http://localhost:8080/flowable-rest/service/management/engine" -Credential $credencial -UseBasicParsing | Select-Object StatusCode
 ```
 
-Las instancias de prueba son evidencia del entorno local; los IDs serán distintos en otras instalaciones.
+Una respuesta HTTP 200 indica que el servicio se encuentra disponible y que las credenciales utilizadas son válidas para esta operación.
 
-### 11.5. Pruebas de validación
+### 5.4. Desplegar el proceso BPMN
 
-En documentación QA de la Entrega 3 se registró una respuesta HTTP 400 para una solicitud de registro incompleta. Para repetirla en un entorno de pruebas:
+Desde la carpeta principal del repositorio, ejecutar:
 
 ```powershell
-curl.exe -i -X POST "http://localhost:7072/api/clientes" -H "Content-Type: application/json" --data-raw "{}"
+curl.exe -i -u rest-admin -F "file=@BPMN/peluditos-integracion-oss-entrega2.bpmn20.xml" "http://127.0.0.1:8080/flowable-rest/service/repository/deployments"
 ```
 
-No usar clientes reales en las pruebas ni reejecutar acciones de registro innecesariamente.
+Ingresar la contraseña cuando sea solicitada.
 
-## 12. Persistencia y respaldo
+El resultado esperado es HTTP 201.
 
-### SQLite
+El archivo conserva `entrega2` en su nombre, pero contiene el proceso ejecutable utilizado durante la Entrega 4.
 
-La clase `BaseDatos.java` inicializa las estructuras requeridas, incluidas `TABLA_CLIENTE`, `TABLA_MASCOTA`, `TABLA_TIPO_MASCOTA` y `TABLA_PRODUCTO`. La ruta de la base está controlada por `PELU_DB_PATH`. Si se inicia el servicio con otra ruta, podría crearse un archivo nuevo y parecer que los datos anteriores desaparecieron.
+La clave del proceso es:
 
-Para respaldar una instalación local de prueba, detener primero el servicio que escribe en SQLite y copiar el archivo `peluditos.db` a un lugar seguro. No publicarlo si contiene información personal.
+`peluditosPetChileTOBE12`
 
-### H2
+Durante las pruebas locales del 30 de noviembre se utilizó la versión 4 del proceso desplegado.
 
-Flowable utiliza H2 en la configuración local inspeccionada. El almacenamiento en disco y la conservación del historial después del reinicio de Tomcat se comprobaron con las dos instancias de prueba. Para realizar un respaldo consistente, detener Flowable y seguir el procedimiento correspondiente a su motor de base de datos; evitar copiar o eliminar archivos mientras estén en uso.
+El número de versión puede ser diferente en una instalación nueva.
 
-**Limitación:** se verificaron la lectura del historial y la persistencia tras reinicios locales, pero no una recuperación completa desde respaldo ni la instalación en un computador distinto.
+No es necesario desplegar nuevamente el proceso si la versión requerida ya se encuentra disponible.
 
-## 13. Problemas frecuentes
+## 6. Configuración de Jakarta REST
 
-| Síntoma | Verificación sugerida |
+Abrir una nueva terminal desde la carpeta principal del repositorio.
+
+```powershell
+cd servicio-peluditos
+```
+
+### 6.1. Variables de entorno
+
+| Variable | Función |
 |---|---|
-| Jakarta REST no inicia | Revisar `java -version`, `mvn -version`, puerto 7072 y rutas de interfaz / SQLite |
-| Flowable responde 401 | Confirmar usuario, contraseña y privilegios REST; no compartir credenciales |
-| Flowable no responde tras iniciar Tomcat | Comprobar servicio Tomcat, despliegue de `flowable-rest.war` y URL correcta |
-| Worker obtiene error al adquirir trabajos | Verificar `FLOWABLE_API_URL` con `/flowable-rest/external-job-api` |
-| Worker no recibe tareas | Confirmar `--loop`, BPMN desplegado, topics y conectividad con Flowable |
-| La interfaz no aparece | Revisar `PELU_INTERFAZ_PATH` y `/interfaz/index.html` |
-| No aparecen los clientes | Confirmar la ruta `PELU_DB_PATH`; podría haberse creado una base nueva |
-| Seguimiento no avanza | Verificar cliente correcto, `FLOWABLE_CASO_ID`, tareas pendientes y logs del Worker 2 |
-| Comandos fallan | Comprobar carpeta actual, PowerShell y dependencias instaladas |
+| PELU_HOST | Dirección de escucha del servidor |
+| PELU_PORT | Puerto del servicio REST |
+| PELU_DB_PATH | Ubicación de la base SQLite |
+| PELU_INTERFAZ_PATH | Ubicación de la interfaz web |
+| FLOWABLE_REST_URL | Dirección REST de Flowable |
+| FLOWABLE_USER | Usuario REST de Flowable |
+| FLOWABLE_PASSWORD | Contraseña REST de Flowable |
+| PELU_CAMPANAS_HABILITADAS | Habilitar la gestión de promociones |
 
-## 14. Limitaciones y tareas pendientes de la Entrega 4
+Configurar las siguientes variables:
 
-- Realizar una **instalación completa en otro computador** y registrar la evidencia.
-- Verificar la coherencia de la documentación con los cambios finales del equipo.
-- Revisar la robustez frente a errores y desconexiones.
-- Documentar y probar el procedimiento completo de respaldo y recuperación.
-- Completar y publicar las evidencias y los materiales audiovisuales acordados.
-- Confirmar los roles finales, los cambios pendientes del monorepo y el tag `entrega-final`.
+```powershell
+$env:PELU_HOST="localhost"
+$env:PELU_PORT="7072"
+$env:PELU_DB_PATH=(Join-Path (Get-Location) "peluditos.db")
+$env:PELU_INTERFAZ_PATH=(Resolve-Path "..\interfaz-peluditos").Path
+$env:FLOWABLE_REST_URL="http://127.0.0.1:8080/flowable-rest/service"
+$env:FLOWABLE_USER="rest-admin"
+$env:PELU_CAMPANAS_HABILITADAS="true"
 
-La gestión de campañas y fechas especiales puede considerarse una **ampliación futura**; no se declara implementada ni necesaria para demostrar las rutas principales verificadas de esta entrega.
+$credencial = Get-Credential -UserName "rest-admin" -Message "Credenciales REST de Flowable"
+$env:FLOWABLE_PASSWORD=$credencial.GetNetworkCredential().Password
+```
 
-## 15. Evidencias y documentación relacionada
+Estos valores corresponden a una instalación local de referencia.
 
-- `Documentacion/IMPLEMENTACION-ENTREGA3.md`: implementación documentada en la etapa anterior.
-- `Documentacion/Informe-Pruebas-QA-Entrega3.md`: resultados QA de la Entrega 3.
-- `Documentacion/Analisis/`: análisis y trazabilidad.
-- `Arquitectura/`: diagramas.
-- `BPMN/`: modelos BPMN.
-- `Evidencias/Implementacion/Entrega-3/`: pruebas anteriores.
-- `Evidencias/Implementacion/Entrega-4/`: capturas locales de compilación, rutas comerciales y persistencia, pendientes de publicación en GitHub hasta su incorporación al repositorio.
-- `Videos/Entrega-4/`: destino previsto de los enlaces a los tutoriales y al video técnico de la Entrega 4.
+Para conservar los datos de una instalación existente, utilizar la ruta correspondiente a su archivo SQLite.
 
-## 16. Conclusión
+### 6.2. Compilar el servicio
 
-Las pruebas locales de la Entrega 4 verificaron el registro de clientes y mascotas, la integración de Jakarta REST con Flowable OSS, la ejecución de ambos External Workers, las rutas **«Compra realizada»** y **«Sin compra»**, y la persistencia de SQLite y del historial H2/Flowable tras reiniciar sus respectivos servicios. La portabilidad mediante variables de entorno está documentada; falta comprobar la instalación de extremo a extremo en otro computador y completar la publicación de los entregables finales.
+```powershell
+mvn clean package
+```
+
+El resultado esperado es:
+
+`BUILD SUCCESS`
+
+### 6.3. Iniciar Jakarta REST
+
+```powershell
+mvn compile exec:java "-Dexec.mainClass=cl.iplacex.peluditos.ServidorJakarta"
+```
+
+El servidor estará disponible en:
+
+`http://localhost:7072`
+
+La terminal debe permanecer abierta mientras se utiliza el sistema.
+
+### 6.4. Verificar el servicio REST
+
+Desde otra terminal:
+
+```powershell
+curl.exe -i http://localhost:7072/api/seguimiento
+
+curl.exe -i http://localhost:7072/api/clientes
+```
+
+Se espera una respuesta HTTP 200.
+
+Cuando se utiliza una base de datos nueva, la consulta de clientes puede devolver una lista vacía:
+
+```json
+[]
+```
+
+Esto no representa necesariamente un error.
+
+## 7. Configuración de External Workers
+
+Abrir otra terminal desde la carpeta principal del repositorio.
+
+```powershell
+cd external-worker-peluditos
+```
+
+### 7.1. Variables de entorno
+
+| Variable | Función |
+|---|---|
+| FLOWABLE_API_URL | Dirección de la API de trabajos externos |
+| FLOWABLE_USER | Usuario REST de Flowable |
+| FLOWABLE_PASSWORD | Contraseña REST |
+| SERVICIO_PELUDITOS_URL | Dirección del servicio Jakarta REST |
+| WORKER_LOOP | Mantener la consulta continua de trabajos |
+
+Configurar:
+
+```powershell
+$env:FLOWABLE_API_URL="http://127.0.0.1:8080/flowable-rest/external-job-api"
+$env:FLOWABLE_USER="rest-admin"
+$env:SERVICIO_PELUDITOS_URL="http://localhost:7072"
+$env:WORKER_LOOP="true"
+
+$credencial = Get-Credential -UserName "rest-admin" -Message "Credenciales REST de Flowable"
+$env:FLOWABLE_PASSWORD=$credencial.GetNetworkCredential().Password
+```
+
+Las variables deben configurarse en la terminal donde se ejecutará cada componente.
+
+### 7.2. Compilar los Workers
+
+```powershell
+mvn clean package
+```
+
+El resultado esperado es `BUILD SUCCESS`.
+
+### 7.3. Iniciar los Workers
+
+```powershell
+mvn compile exec:java "-Dexec.mainClass=cl.iplacex.peluditos.App"
+```
+
+Mantener abierta la terminal durante el funcionamiento de la aplicación.
+
+El modo continuo permite consultar periódicamente los trabajos pendientes del motor Flowable.
+
+### 7.4. External Workers implementados
+
+| Worker | Topic | Función |
+|---|---|---|
+| Worker 1 | guardar-cliente-peluditos | Registrar clientes y mascotas |
+| Worker 2 | actualizar-seguimiento-peluditos | Actualizar seguimiento comercial |
+| Worker 3 | seleccionar-clientes-campana | Validar clientes elegibles y recuperar información de la mascota |
+| Worker 4 | registrar-seguimiento-campana | Registrar resultados de promociones |
+| Worker 5 | consultar-pendientes-campana | Consultar clientes pendientes de una promoción |
+
+Los cinco Workers se ejecutan desde una misma aplicación Java.
+
+## 8. Orden de inicio de los componentes
+
+Para utilizar la aplicación se recomienda seguir este orden:
+
+1. Iniciar Apache Tomcat y Flowable OSS.
+2. Desplegar el BPMN si todavía no está disponible.
+3. Iniciar Jakarta REST.
+4. Iniciar los External Workers.
+5. Abrir la interfaz desde el navegador.
+
+SQLite se inicializa automáticamente al ejecutar Jakarta REST.
+
+## 9. Acceso a la interfaz web
+
+| Pantalla | Dirección local |
+|---|---|
+| Registro de consultas | http://localhost:7072/interfaz/index.html |
+| Panel de la emprendedora | http://localhost:7072/interfaz/emprendedora.html |
+| Clientes registrados | http://localhost:7072/interfaz/clientes.html |
+| Seguimiento comercial | http://localhost:7072/interfaz/seguimiento.html |
+| Gestión de promociones | http://localhost:7072/interfaz/campanas.html |
+
+La interfaz utiliza JavaScript para comunicarse con los servicios REST.
+
+Si se modifica el puerto del servidor, también debe modificarse el puerto utilizado para acceder desde el navegador.
+
+## 10. Uso de la aplicación
+
+### 10.1. Registro de clientes y mascotas
+
+1. Abrir el formulario de consultas.
+2. Completar los datos del cliente.
+3. Ingresar los datos de su mascota.
+4. Seleccionar la especie y tamaño.
+5. Indicar el cumpleaños de la mascota, cuando se conozca.
+6. Registrar alergias y observaciones, cuando corresponda.
+7. Indicar si el cliente autoriza recibir promociones.
+8. Revisar y enviar los datos.
+9. Consultar el cliente registrado desde el panel de la emprendedora.
+
+El Worker 1 registra los datos en SQLite y completa la tarea correspondiente en Flowable.
+
+![Formulario de mascota](../Evidencias/Integracion/Entrega-4/INT-Formulario-Mascota-Alergias.png)
+
+### 10.2. Panel de gestión
+
+El panel de la emprendedora permite acceder a tres secciones:
+
+- Clientes registrados.
+- Seguimiento comercial.
+- Gestión de promociones.
+
+![Panel de gestión](../Evidencias/Integracion/Entrega-4/INT-Panel-Gestion-Promociones.png)
+
+### 10.3. Seguimiento comercial
+
+1. Ingresar al panel de gestión.
+2. Seleccionar Gestionar seguimiento.
+3. Elegir un cliente con seguimiento pendiente.
+4. Indicar si realizó o no una compra.
+5. Registrar las observaciones correspondientes.
+6. Enviar el resultado.
+
+El Worker 2 solicita la actualización del estado comercial del cliente y permite que el proceso BPMN continúe por la ruta correspondiente.
+
+### 10.4. Gestión de promociones
+
+Desde el panel de gestión, seleccionar Gestionar promociones.
+
+Las opciones disponibles son:
+
+- Cumpleaños de mascotas.
+- Navidad.
+- Halloween.
+- Día del perro.
+- Día del gato.
+- Aniversarios.
+- Lanzamientos de productos.
+- Otras promociones configurables.
+
+Para configurar una promoción:
+
+1. Seleccionar el motivo.
+2. Indicar el año.
+3. Seleccionar el mes si corresponde a cumpleaños.
+4. Aplicar los filtros de especie y tamaño.
+5. Presionar Consultar clientes.
+6. Revisar la cantidad de clientes elegibles.
+7. Presionar Iniciar promoción.
+
+![Formulario de promociones](../Evidencias/Integracion/Entrega-4/INT-Formulario-Gestion-Promociones.png)
+
+Solo se consideran clientes que hayan autorizado recibir promociones.
+
+El sistema genera instancias individuales de Flowable por cliente y evita iniciar nuevamente una promoción con el mismo identificador para un cliente que ya se encuentre registrado en ella.
+
+### 10.5. Seguimiento de promociones
+
+Después de iniciar una promoción:
+
+1. Consultar el listado de promociones.
+2. Seleccionar la acción disponible.
+3. Revisar la oportunidad de promoción.
+4. Preparar la promoción.
+5. Contactar al cliente.
+6. Registrar su respuesta.
+7. Indicar si realizó una compra.
+8. Agregar observaciones.
+9. Actualizar el listado para consultar el resultado.
+
+Los Workers 3, 4 y 5 participan en la validación, registro y consulta de pendientes del proceso.
+
+El contacto y envío de promociones se realiza manualmente por la emprendedora.
+
+La aplicación no envía mensajes automáticamente por WhatsApp, Instagram u otros canales.
+
+Antes de ofrecer productos alimenticios, se recomienda consultar la información de alergias de la mascota.
+
+![Historial de promociones](../Evidencias/Integracion/Entrega-4/INT-Historial-Promociones.png)
+
+## 11. Servicios REST principales
+
+| Método | Endpoint | Función |
+|---|---|---|
+| POST | /api/consultas/{referencia} | Iniciar una consulta en Flowable |
+| POST | /api/consultas/{casoId}/seguimiento | Comunicar el seguimiento al proceso BPMN |
+| POST | /api/clientes | Registrar cliente y mascota |
+| GET | /api/clientes | Consultar clientes registrados |
+| PUT | /api/clientes/{id}/seguimiento | Actualizar seguimiento comercial |
+| GET | /api/seguimiento | Comprobar disponibilidad del servicio |
+| POST | /api/campanas/elegibles | Consultar clientes elegibles |
+| POST | /api/campanas/iniciar | Iniciar promociones individuales |
+| GET | /api/campanas/seguimiento | Consultar historial y tareas |
+| POST | /api/campanas/seguimiento/{id}/avanzar | Avanzar tareas de promociones |
+| PUT | /api/clientes/{id}/seguimiento-campana | Registrar resultado de promoción |
+| GET | /api/clientes/campanas/{identificadorCampana}/pendientes | Consultar clientes pendientes |
+
+Los servicios intercambian información mediante JSON.
+
+Las credenciales necesarias para acceder a Flowable se administran desde los componentes Java y no se incorporan al código JavaScript de promociones.
+
+### 11.1. Ejemplo de consulta de clientes elegibles
+
+```powershell
+$campana = @{
+    identificadorCampana = "cumpleanos-noviembre-2026"
+    tipoCampana = "CUMPLEANOS"
+    mesCumpleanos = "11"
+    especieMascota = "Todos"
+    tamanoMascota = "Todos"
+} | ConvertTo-Json
+
+Invoke-RestMethod -Method Post `
+    -Uri "http://localhost:7072/api/campanas/elegibles" `
+    -ContentType "application/json" `
+    -Body $campana
+```
+
+Esta operación permite consultar la cantidad de clientes elegibles sin iniciar promociones.
+
+El resultado depende de los registros existentes en la base de datos.
+
+### 11.2. Consultar historial de promociones
+
+```powershell
+Invoke-RestMethod -Method Get `
+    -Uri "http://localhost:7072/api/campanas/seguimiento"
+```
+
+Esta operación permite recuperar las promociones registradas y consultar la información disponible sobre su estado y resultado.
+
+## 12. Persistencia de datos
+
+### 12.1. SQLite
+
+SQLite almacena la información comercial del emprendimiento.
+
+La clase `BaseDatos.java` inicializa las tablas y actualiza las estructuras necesarias para el funcionamiento del sistema.
+
+Entre las tablas principales se encuentran:
+
+- TABLA_CLIENTE
+- TABLA_MASCOTA
+- TABLA_TIPO_MASCOTA
+- TABLA_PRODUCTO
+- TABLA_CAMPANA_CLIENTE
+
+Durante la Entrega 4 se incorporó el almacenamiento independiente de los resultados de promociones.
+
+Esto evita que el resultado de una promoción sobrescriba el seguimiento comercial del cliente.
+
+Para conservar la información después de reiniciar Jakarta REST, se debe utilizar siempre la misma ruta definida mediante `PELU_DB_PATH`.
+
+### 12.2. Justificación de SQLite
+
+Se seleccionó SQLite porque Peluditos Pet Chile es un emprendimiento pequeño que requiere una solución sencilla, de bajo costo y fácil instalación.
+
+Esta tecnología permite almacenar información de manera persistente sin instalar un servidor de base de datos adicional.
+
+Su principal limitación corresponde a las escrituras concurrentes.
+
+Si el emprendimiento aumenta considerablemente la cantidad de usuarios y operaciones simultáneas, se recomienda evaluar alternativas como PostgreSQL o MySQL.
+
+### 12.3. H2
+
+H2 almacena la información interna del motor Flowable, incluyendo instancias de procesos, tareas, variables e historial.
+
+Esta base es independiente de SQLite.
+
+Durante las pruebas anteriores se comprobó que el historial de los procesos permanecía disponible después de reiniciar Tomcat.
+
+### 12.4. Respaldo de datos
+
+Antes de realizar respaldos, detener los componentes que utilizan las bases de datos.
+
+Los archivos deben conservarse en una ubicación segura.
+
+No se deben publicar bases de datos que contengan información personal de clientes.
+
+## 13. Resultados de las pruebas de integración
+
+Durante las pruebas locales realizadas el 30 de noviembre de 2026 se verificaron los siguientes aspectos:
+
+| Prueba | Resultado |
+|---|---|
+| Compilación Jakarta REST | Exitosa |
+| Compilación External Workers | Exitosa |
+| Despliegue BPMN | Correcto |
+| Registro de clientes y mascotas | Correcto |
+| Registro de especie, tamaño y alergias | Correcto |
+| Seguimiento con compra realizada | Correcto |
+| Seguimiento sin compra | Correcto |
+| Recuperación de registros SQLite | Correcta |
+| Selección de clientes autorizados | Correcta |
+| Instancias individuales de promociones | Correctas |
+| Protección contra duplicados | Correcta |
+| Recorrido de campaña mediante Flowable | Finalizado |
+| Consulta de promociones pendientes | Correcta |
+| Consulta de elegibles desde la interfaz | Correcta |
+| Visualización del historial | Correcta |
+
+Las pruebas comerciales se realizaron utilizando datos ficticios.
+
+### 13.1. Seguimiento comercial
+
+Se comprobaron las rutas Compra realizada y Sin compra mediante la ejecución del Worker 2.
+
+Ambas instancias finalizaron en Flowable y los resultados fueron recuperados mediante el servicio REST de clientes.
+
+### 13.2. Promociones individuales
+
+Se utilizaron tres clientes ficticios, de los cuales dos habían autorizado recibir promociones.
+
+La consulta de cumpleaños de noviembre permitió identificar dos clientes elegibles.
+
+Al iniciar la campaña se generaron dos instancias individuales.
+
+Al repetir la solicitud, el sistema detectó dos registros duplicados y no inició nuevas instancias.
+
+### 13.3. Consulta de promociones pendientes
+
+Se comprobó la consulta de clientes pendientes utilizada por el Worker 5.
+
+Durante el recorrido se obtuvieron resultados que indicaban la existencia de clientes pendientes y posteriormente la ausencia de pendientes.
+
+### 13.4. Separación del seguimiento comercial
+
+Se comprobó que el resultado de una promoción de Navidad podía registrarse en el historial de promociones sin sobrescribir nuevamente el estado comercial del cliente.
+
+Los registros anteriores a esta corrección conservan sus datos históricos.
+
+### 13.5. Verificación de la interfaz final
+
+Se comprobó el funcionamiento del panel actualizado, la consulta de clientes elegibles y la visualización del historial de promociones.
+
+La validación completa de todas las tareas desde la nueva interfaz forma parte de las pruebas QA de la versión final.
+
+Las evidencias se encuentran disponibles en:
+
+[Evidencias de integración - Entrega 4](../Evidencias/Integracion/Entrega-4/)
+
+## 14. Problemas frecuentes
+
+| Problema | Solución sugerida |
+|---|---|
+| Jakarta REST no inicia | Revisar Java, Maven y el puerto configurado |
+| Flowable responde HTTP 401 | Revisar credenciales y permisos |
+| Flowable no responde | Comprobar Tomcat y el despliegue del WAR |
+| Workers no reciben tareas | Revisar BPMN, topics, URLs y modo continuo |
+| No se muestra la interfaz | Comprobar PELU_INTERFAZ_PATH |
+| No aparecen clientes | Revisar la ubicación PELU_DB_PATH |
+| No funcionan las promociones | Comprobar PELU_CAMPANAS_HABILITADAS |
+| No se encuentran clientes elegibles | Revisar autorización y filtros |
+| El estado no cambia inmediatamente | Actualizar el listado y revisar los Workers |
+| Puerto ocupado | Identificar el proceso que lo utiliza antes de detenerlo |
+
+## 15. Portabilidad y seguridad
+
+Las direcciones, puertos, rutas y credenciales pueden configurarse mediante variables de entorno.
+
+Esto permite adaptar los componentes a diferentes entornos sin modificar directamente el código fuente.
+
+Los valores utilizados en esta guía corresponden a una instalación local de referencia.
+
+Si los componentes se ejecutan en diferentes computadores, se deberán utilizar las direcciones correspondientes y comprobar la conectividad entre ellos.
+
+No se deben publicar contraseñas, tokens ni credenciales reales en GitHub.
+
+La aplicación está orientada a un entorno local o controlado.
+
+Para exponerla públicamente, se requieren medidas adicionales de autenticación, autorización y protección de las comunicaciones.
+
+## 16. Limitaciones conocidas
+
+- El envío de promociones se realiza manualmente.
+- SQLite presenta limitaciones de concurrencia de escrituras.
+- Los registros anteriores a las correcciones pueden conservar mensajes históricos.
+- Las pruebas automatizadas incluidas son básicas.
+- Se debe confirmar la instalación de la versión final en el entorno de destino.
+- La recuperación completa desde respaldos requiere validaciones adicionales.
+- Ante interrupciones durante el inicio de una promoción, puede ser necesario revisar los registros reservados y las instancias de Flowable antes de reintentar.
+
+## 17. Detener los componentes
+
+Para finalizar el uso del sistema:
+
+1. Cerrar o dejar de utilizar la interfaz web.
+2. Detener los External Workers con Ctrl + C.
+3. Detener Jakarta REST con Ctrl + C.
+4. Detener Apache Tomcat.
+
+Tomcat puede detenerse desde su carpeta `bin` mediante:
+
+```powershell
+.\shutdown.bat
+```
+
+No es necesario eliminar las bases de datos para volver a iniciar el sistema.
+
+## 18. Evidencias y documentación relacionada
+
+- [Arquitectura Entrega 4](../Arquitectura/Arquitectura_Peluditos_Entrega4.png)
+- [Arquitectura editable](../Arquitectura/Arquitectura_Peluditos_Entrega4.mmd)
+- [Evidencias de integración](../Evidencias/Integracion/Entrega-4/)
+- [Evidencias de implementación](../Evidencias/Implementacion/Entrega-4/)
+- [Evidencias QA](../Evidencias/QA/Entrega-4/)
+- [Modelos BPMN](../BPMN/)
+- [Actas de reunión](../Actas/)
+- [Videos del proyecto](../Videos/)
+
+## 19. Conclusión
+
+Durante la Entrega 4 se completó la integración de la interfaz web, los servicios Jakarta REST, Flowable OSS, los cinco External Workers y las bases de datos SQLite y H2.
+
+Se incorporó la gestión de promociones, la ejecución de instancias individuales por cliente y el almacenamiento independiente de los resultados promocionales.
+
+Las pruebas realizadas permitieron comprobar los principales recorridos comerciales y las operaciones de integración descritas en esta guía.
+
+La configuración mediante variables de entorno facilita la preparación del sistema en diferentes computadores.
+
+Esta documentación busca facilitar la instalación, ejecución y utilización de Peluditos Pet Chile, considerando las verificaciones realizadas y las limitaciones conocidas.
