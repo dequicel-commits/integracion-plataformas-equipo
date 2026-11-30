@@ -1,0 +1,22 @@
+{
+  "fechaUTC": "2026-11-29T15:07:19.146011+00:00",
+  "puertos": {
+    "7072": {
+      "aceptaConexion": false
+    },
+    "8080": {
+      "aceptaConexion": false
+    }
+  },
+  "bases": {
+    "peluditos-final.db": {
+      "existe": true,
+      "bytes": 24576
+    },
+    "flowable-final.mv.db": {
+      "existe": true,
+      "bytes": 1007616
+    }
+  },
+  "sqliteClientes": 3
+}

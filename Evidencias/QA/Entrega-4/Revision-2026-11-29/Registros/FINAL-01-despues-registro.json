@@ -1,0 +1,109 @@
+{
+  "fechaUTC": "2026-11-29T14:48:41.691914+00:00",
+  "comprobaciones": {
+    "clientes": {
+      "http": 200,
+      "respuesta": [
+        {
+          "CLIENTE_ID": 1,
+          "CLIENTE_NOMBRE": "Cliente QA Final Compra",
+          "CLIENTE_TELEFONO": "+56900000011",
+          "CLIENTE_CORREO": "dequicel@gmail.com",
+          "CLIENTE_CANAL_CONTACTO": "WhatsApp",
+          "CLIENTE_FECHA_CONSULTA": "2026-11-29",
+          "CLIENTE_CONSULTA_REALIZADA": "Prueba final: registro y seguimiento con compra",
+          "CLIENTE_ESTADO_COMPRA": "En seguimiento",
+          "CLIENTE_AUTORIZA": true,
+          "CLIENTE_OBSERVACIONES": "Registrado desde Flowable",
+          "FLOWABLE_CASO_ID": "e7a8eaaa-ec03-11f1-8f3c-0a002700000b",
+          "MASCOTA_ID": 1,
+          "MASCOTA_NOMBRE": "Lunita QA Final",
+          "MASCOTA_CUMPLEANO": "2020-11-15",
+          "MASCOTA_ESPECIE": "Perro",
+          "MASCOTA_TAMANO": "Mediano"
+        }
+      ]
+    },
+    "procesos": {
+      "http": 200,
+      "respuesta": {
+        "data": [
+          {
+            "id": "e7a8eaaa-ec03-11f1-8f3c-0a002700000b",
+            "url": "http://localhost:8080/flowable-rest/service/runtime/process-instances/e7a8eaaa-ec03-11f1-8f3c-0a002700000b",
+            "name": null,
+            "businessKey": "web-9b33c93f-6108-47e1-a994-dff564bea60d",
+            "businessStatus": null,
+            "suspended": false,
+            "ended": false,
+            "processDefinitionId": "peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionUrl": "http://localhost:8080/flowable-rest/service/repository/process-definitions/peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionName": "Peluditos Pet Chile - TO-BE Entrega 4",
+            "processDefinitionDescription": "Este modelo representa los dos recorridos integrados de Peluditos Pet Chile: 1) Registro del potencial cliente y seguimiento comercial (con los External Workers guardar-cliente-peluditos y actualizar-seguimiento-peluditos), y 2) Gestion de campanas, cumpleanos de mascotas y fechas especiales filtrando por fecha/mes y tipo/tamano de mascota (con los External Workers seleccionar-clientes-campana y registrar-seguimiento-campana, incluyendo la compuerta exclusiva para validar si existen clientes elegibles).",
+            "activityId": null,
+            "startUserId": "rest-admin",
+            "startTime": "2026-11-29T14:48:14.086Z",
+            "superProcessInstanceId": null,
+            "variables": [],
+            "callbackId": null,
+            "callbackType": null,
+            "referenceId": null,
+            "referenceType": null,
+            "propagatedStageInstanceId": null,
+            "tenantId": "",
+            "completed": false
+          }
+        ],
+        "total": 1,
+        "start": 0,
+        "sort": "id",
+        "order": "asc",
+        "size": 1
+      }
+    },
+    "tareas": {
+      "http": 200,
+      "respuesta": {
+        "data": [
+          {
+            "id": "e818276a-ec03-11f1-8f3c-0a002700000b",
+            "url": "http://localhost:8080/flowable-rest/service/runtime/tasks/e818276a-ec03-11f1-8f3c-0a002700000b",
+            "owner": null,
+            "assignee": "rest-admin",
+            "delegationState": null,
+            "name": "Atender y responder consulta del cliente",
+            "description": null,
+            "createTime": "2026-11-29T14:48:14.815Z",
+            "dueDate": null,
+            "priority": 50,
+            "suspended": false,
+            "claimTime": null,
+            "taskDefinitionKey": "FormTask_3",
+            "scopeDefinitionId": null,
+            "scopeId": null,
+            "subScopeId": null,
+            "scopeType": null,
+            "propagatedStageInstanceId": null,
+            "tenantId": "",
+            "category": null,
+            "formKey": null,
+            "parentTaskId": null,
+            "parentTaskUrl": null,
+            "executionId": "e7a95fde-ec03-11f1-8f3c-0a002700000b",
+            "executionUrl": "http://localhost:8080/flowable-rest/service/runtime/executions/e7a95fde-ec03-11f1-8f3c-0a002700000b",
+            "processInstanceId": "e7a8eaaa-ec03-11f1-8f3c-0a002700000b",
+            "processInstanceUrl": "http://localhost:8080/flowable-rest/service/runtime/process-instances/e7a8eaaa-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionId": "peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionUrl": "http://localhost:8080/flowable-rest/service/repository/process-definitions/peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "variables": []
+          }
+        ],
+        "total": 1,
+        "start": 0,
+        "sort": "id",
+        "order": "asc",
+        "size": 1
+      }
+    }
+  }
+}

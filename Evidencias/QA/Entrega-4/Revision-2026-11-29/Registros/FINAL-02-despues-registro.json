@@ -1,0 +1,90 @@
+{
+  "fechaUTC": "2026-11-29T14:53:10.831486+00:00",
+  "comprobaciones": {
+    "clientes": {
+      "http": 200,
+      "respuesta": [
+        {
+          "CLIENTE_ID": 2,
+          "CLIENTE_NOMBRE": "Cliente QA Final sin compra",
+          "CLIENTE_TELEFONO": "+56900000012",
+          "CLIENTE_CORREO": "dequicel@gmail.com",
+          "CLIENTE_CANAL_CONTACTO": "WhatsApp",
+          "CLIENTE_FECHA_CONSULTA": "2026-11-29",
+          "CLIENTE_CONSULTA_REALIZADA": "Prueba final del recorrido sin compra",
+          "CLIENTE_ESTADO_COMPRA": "En seguimiento",
+          "CLIENTE_AUTORIZA": false,
+          "CLIENTE_OBSERVACIONES": "Registrado desde Flowable",
+          "FLOWABLE_CASO_ID": "8627b769-ec04-11f1-8f3c-0a002700000b",
+          "MASCOTA_ID": 2,
+          "MASCOTA_NOMBRE": "Copito QA Final",
+          "MASCOTA_CUMPLEANO": "2021-02-20",
+          "MASCOTA_ESPECIE": "Perro",
+          "MASCOTA_TAMANO": "Mediano"
+        },
+        {
+          "CLIENTE_ID": 1,
+          "CLIENTE_NOMBRE": "Cliente QA Final Compra",
+          "CLIENTE_TELEFONO": "+56900000011",
+          "CLIENTE_CORREO": "dequicel@gmail.com",
+          "CLIENTE_CANAL_CONTACTO": "WhatsApp",
+          "CLIENTE_FECHA_CONSULTA": "2026-11-29",
+          "CLIENTE_CONSULTA_REALIZADA": "Prueba final: registro y seguimiento con compra",
+          "CLIENTE_ESTADO_COMPRA": "Compra realizada",
+          "CLIENTE_AUTORIZA": true,
+          "CLIENTE_OBSERVACIONES": "Prueba final: compra realizada. Verificación del Worker 2",
+          "FLOWABLE_CASO_ID": "e7a8eaaa-ec03-11f1-8f3c-0a002700000b",
+          "MASCOTA_ID": 1,
+          "MASCOTA_NOMBRE": "Lunita QA Final",
+          "MASCOTA_CUMPLEANO": "2020-11-15",
+          "MASCOTA_ESPECIE": "Perro",
+          "MASCOTA_TAMANO": "Mediano"
+        }
+      ]
+    },
+    "tareas": {
+      "http": 200,
+      "respuesta": {
+        "data": [
+          {
+            "id": "86eba3d9-ec04-11f1-8f3c-0a002700000b",
+            "url": "http://localhost:8080/flowable-rest/service/runtime/tasks/86eba3d9-ec04-11f1-8f3c-0a002700000b",
+            "owner": null,
+            "assignee": "rest-admin",
+            "delegationState": null,
+            "name": "Atender y responder consulta del cliente",
+            "description": null,
+            "createTime": "2026-11-29T14:52:41.281Z",
+            "dueDate": null,
+            "priority": 50,
+            "suspended": false,
+            "claimTime": null,
+            "taskDefinitionKey": "FormTask_3",
+            "scopeDefinitionId": null,
+            "scopeId": null,
+            "subScopeId": null,
+            "scopeType": null,
+            "propagatedStageInstanceId": null,
+            "tenantId": "",
+            "category": null,
+            "formKey": null,
+            "parentTaskId": null,
+            "parentTaskUrl": null,
+            "executionId": "8627b76d-ec04-11f1-8f3c-0a002700000b",
+            "executionUrl": "http://localhost:8080/flowable-rest/service/runtime/executions/8627b76d-ec04-11f1-8f3c-0a002700000b",
+            "processInstanceId": "8627b769-ec04-11f1-8f3c-0a002700000b",
+            "processInstanceUrl": "http://localhost:8080/flowable-rest/service/runtime/process-instances/8627b769-ec04-11f1-8f3c-0a002700000b",
+            "processDefinitionId": "peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionUrl": "http://localhost:8080/flowable-rest/service/repository/process-definitions/peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "variables": []
+          }
+        ],
+        "total": 1,
+        "start": 0,
+        "sort": "id",
+        "order": "asc",
+        "size": 1
+      }
+    }
+  }
+}

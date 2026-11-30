@@ -1,0 +1,123 @@
+{
+  "fechaUTC": "2026-11-29T15:16:14.532168+00:00",
+  "aprobado": true,
+  "comprobaciones": {
+    "clientes": {
+      "http": 200,
+      "respuesta": [
+        {
+          "CLIENTE_ID": 4,
+          "CLIENTE_NOMBRE": "Cliente QA Final Post Reinicio",
+          "CLIENTE_TELEFONO": "+56900000014",
+          "CLIENTE_CORREO": "qa.final.postreinicio@ejemplo.com",
+          "CLIENTE_CANAL_CONTACTO": "WhatsApp",
+          "CLIENTE_FECHA_CONSULTA": "2026-11-29",
+          "CLIENTE_CONSULTA_REALIZADA": "Prueba final: registro después del reinicio",
+          "CLIENTE_ESTADO_COMPRA": "Compra realizada",
+          "CLIENTE_AUTORIZA": true,
+          "CLIENTE_OBSERVACIONES": "Prueba final: seguimiento completado después del reinicio.",
+          "FLOWABLE_CASO_ID": "86314d54-ec07-11f1-8b3e-0a002700000b",
+          "MASCOTA_ID": 4,
+          "MASCOTA_NOMBRE": "Sam QA Final",
+          "MASCOTA_CUMPLEANO": "2018-05-09",
+          "MASCOTA_ESPECIE": "Perro",
+          "MASCOTA_TAMANO": "Mediano"
+        },
+        {
+          "CLIENTE_ID": 3,
+          "CLIENTE_NOMBRE": "Cliente QA Final Reinicio",
+          "CLIENTE_TELEFONO": "+56900000013",
+          "CLIENTE_CORREO": "qa.final.reinicio@ejemplo.com",
+          "CLIENTE_CANAL_CONTACTO": "WhatsApp",
+          "CLIENTE_FECHA_CONSULTA": "2026-11-29",
+          "CLIENTE_CONSULTA_REALIZADA": "Prueba final: conservar datos y proceso pendiente después del reinicio",
+          "CLIENTE_ESTADO_COMPRA": "En seguimiento",
+          "CLIENTE_AUTORIZA": false,
+          "CLIENTE_OBSERVACIONES": "Registrado desde Flowable",
+          "FLOWABLE_CASO_ID": "22768f58-ec06-11f1-8f3c-0a002700000b",
+          "MASCOTA_ID": 3,
+          "MASCOTA_NOMBRE": "Blanca QA Final",
+          "MASCOTA_CUMPLEANO": "2020-03-10",
+          "MASCOTA_ESPECIE": "Perro",
+          "MASCOTA_TAMANO": "Mediano"
+        },
+        {
+          "CLIENTE_ID": 2,
+          "CLIENTE_NOMBRE": "Cliente QA Final sin compra",
+          "CLIENTE_TELEFONO": "+56900000012",
+          "CLIENTE_CORREO": "dequicel@gmail.com",
+          "CLIENTE_CANAL_CONTACTO": "WhatsApp",
+          "CLIENTE_FECHA_CONSULTA": "2026-11-29",
+          "CLIENTE_CONSULTA_REALIZADA": "Prueba final del recorrido sin compra",
+          "CLIENTE_ESTADO_COMPRA": "Sin compra",
+          "CLIENTE_AUTORIZA": false,
+          "CLIENTE_OBSERVACIONES": "Prueba final: el cliente no concretó la compra",
+          "FLOWABLE_CASO_ID": "8627b769-ec04-11f1-8f3c-0a002700000b",
+          "MASCOTA_ID": 2,
+          "MASCOTA_NOMBRE": "Copito QA Final",
+          "MASCOTA_CUMPLEANO": "2021-02-20",
+          "MASCOTA_ESPECIE": "Perro",
+          "MASCOTA_TAMANO": "Mediano"
+        },
+        {
+          "CLIENTE_ID": 1,
+          "CLIENTE_NOMBRE": "Cliente QA Final Compra",
+          "CLIENTE_TELEFONO": "+56900000011",
+          "CLIENTE_CORREO": "dequicel@gmail.com",
+          "CLIENTE_CANAL_CONTACTO": "WhatsApp",
+          "CLIENTE_FECHA_CONSULTA": "2026-11-29",
+          "CLIENTE_CONSULTA_REALIZADA": "Prueba final: registro y seguimiento con compra",
+          "CLIENTE_ESTADO_COMPRA": "Compra realizada",
+          "CLIENTE_AUTORIZA": true,
+          "CLIENTE_OBSERVACIONES": "Prueba final: compra realizada. Verificación del Worker 2",
+          "FLOWABLE_CASO_ID": "e7a8eaaa-ec03-11f1-8f3c-0a002700000b",
+          "MASCOTA_ID": 1,
+          "MASCOTA_NOMBRE": "Lunita QA Final",
+          "MASCOTA_CUMPLEANO": "2020-11-15",
+          "MASCOTA_ESPECIE": "Perro",
+          "MASCOTA_TAMANO": "Mediano"
+        }
+      ]
+    },
+    "historial": {
+      "http": 200,
+      "respuesta": {
+        "id": "86314d54-ec07-11f1-8b3e-0a002700000b",
+        "url": "http://localhost:8080/flowable-rest/service/history/historic-process-instances/86314d54-ec07-11f1-8b3e-0a002700000b",
+        "name": null,
+        "businessKey": "web-f21da95a-6437-435c-a135-3bcb06ff3355",
+        "businessStatus": null,
+        "processDefinitionId": "peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+        "processDefinitionUrl": "http://localhost:8080/flowable-rest/service/repository/process-definitions/peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+        "processDefinitionName": "Peluditos Pet Chile - TO-BE Entrega 4",
+        "processDefinitionDescription": "Este modelo representa los dos recorridos integrados de Peluditos Pet Chile: 1) Registro del potencial cliente y seguimiento comercial (con los External Workers guardar-cliente-peluditos y actualizar-seguimiento-peluditos), y 2) Gestion de campanas, cumpleanos de mascotas y fechas especiales filtrando por fecha/mes y tipo/tamano de mascota (con los External Workers seleccionar-clientes-campana y registrar-seguimiento-campana, incluyendo la compuerta exclusiva para validar si existen clientes elegibles).",
+        "startTime": "2026-11-29T15:14:08.550Z",
+        "endTime": "2026-11-29T15:15:26.296Z",
+        "durationInMillis": 77746,
+        "startUserId": "rest-admin",
+        "startActivityId": "startnoneevent1",
+        "endActivityId": "Event_0zovcf7",
+        "deleteReason": null,
+        "superProcessInstanceId": null,
+        "variables": [],
+        "callbackId": null,
+        "callbackType": null,
+        "referenceId": null,
+        "referenceType": null,
+        "propagatedStageInstanceId": null,
+        "tenantId": ""
+      }
+    },
+    "tareas": {
+      "http": 200,
+      "respuesta": {
+        "data": [],
+        "total": 0,
+        "start": 0,
+        "sort": "id",
+        "order": "asc",
+        "size": 0
+      }
+    }
+  }
+}
