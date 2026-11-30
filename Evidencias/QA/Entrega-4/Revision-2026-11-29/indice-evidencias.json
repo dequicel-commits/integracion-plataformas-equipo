@@ -1,0 +1,116 @@
+{
+  "fechaPruebas": "2026-11-29",
+  "commitProbado": "31831100c2fa1cf4d5b3d8c309d90e458b72de99",
+  "casosComercialesAprobados": 7,
+  "capturas": 8,
+  "registros": 13,
+  "campanasAprobadas": false,
+  "instalacionOtroEntornoAprobada": false,
+  "archivos": [
+    {
+      "archivo": "Capturas/FINAL-03-01-listado-ambas-rutas.png",
+      "sha256": "bbaa06031b26091efbfb0fbbe6945db136dd04ee6f7399c7e0ef2f308222b66e",
+      "bytes": 113715
+    },
+    {
+      "archivo": "Capturas/FINAL-04-01-formulario-vacio-rechazado.png",
+      "sha256": "dafdc8e5c86dbff578fab36e92991ebc9cd11f6e084cd8ef78b065e99d550a71",
+      "bytes": 95318
+    },
+    {
+      "archivo": "Capturas/FINAL-05-01-correo-sin-arroba-rechazado.png",
+      "sha256": "f5745250c3bfe632ec0681009e2ab08dcd4992a60b9ff4f50161d49fc6a46039",
+      "bytes": 99148
+    },
+    {
+      "archivo": "Capturas/FINAL-06-02-workers-antes-apagado.png",
+      "sha256": "6b7a55436a3772efd7c2639e384b1fe76d8a26618e7ff1c976e1fb986727a3cd",
+      "bytes": 267370
+    },
+    {
+      "archivo": "Capturas/FINAL-06-04-Flowable-apagado.png",
+      "sha256": "a73f688e7c9b51ef90ac78bdd2e7b4d77003938bda0777aeed60c2d0108e998d",
+      "bytes": 306951
+    },
+    {
+      "archivo": "Capturas/FINAL-06-07-listado-tres-clientes-tras-reinicio.png",
+      "sha256": "16a1773890079f31d27954129029e96453de038935a3026b3fc2eacd1157b29e",
+      "bytes": 112496
+    },
+    {
+      "archivo": "Capturas/FINAL-07-01-registro-tras-reinicio.png",
+      "sha256": "27028afcc8257ed89c3c3f92a8d78d4ce7264a068c29814297b7584ef25d47be",
+      "bytes": 118308
+    },
+    {
+      "archivo": "Capturas/FINAL-07-02-seguimiento-tras-reinicio.png",
+      "sha256": "18ea238abf6fb5105845561c81034a7035de641c8bc35d8e838be2665dfa6e17",
+      "bytes": 110190
+    },
+    {
+      "archivo": "Registros/FINAL-01-antes-registro.json",
+      "sha256": "9249fa7c87f9292c0d218ff9e122f6e3f9279ba7b227cd388d42e31e88e948a5",
+      "bytes": 566
+    },
+    {
+      "archivo": "Registros/FINAL-01-despues-compra.json",
+      "sha256": "428b0ebf95b796cea2874c38b0139a202e5a70cd0cd01963f94bba8ba246724b",
+      "bytes": 3275
+    },
+    {
+      "archivo": "Registros/FINAL-01-despues-registro.json",
+      "sha256": "8d1c5effa2be9fe883ca0ddf15b4765470c11a512682808c1e18e5a49c168a5f",
+      "bytes": 4903
+    },
+    {
+      "archivo": "Registros/FINAL-02-despues-registro.json",
+      "sha256": "2b39f219b6a96d3c1c43349cc71ccbdfb9c9fc334817e35a9f0cc1fadff04bda",
+      "bytes": 3759
+    },
+    {
+      "archivo": "Registros/FINAL-02-despues-sin-compra.json",
+      "sha256": "f496f7c2f52675da8773d370fab33f7f6365268a400ca076a71c41995f93c122",
+      "bytes": 4135
+    },
+    {
+      "archivo": "Registros/FINAL-04-despues-formulario-vacio.json",
+      "sha256": "1e0e6e5097f429dd7ea5ede06b22a49b728e5936a436482e9361b54f5b636ec6",
+      "bytes": 6093
+    },
+    {
+      "archivo": "Registros/FINAL-05-despues-correo-invalido.json",
+      "sha256": "996f7a707b0932c7053838f12b0d895640c00630668752d154eff1681360d138",
+      "bytes": 6130
+    },
+    {
+      "archivo": "Registros/FINAL-06-antes-reinicio.json",
+      "sha256": "48ebfc0326acc17eff367a7bf3a50011f48473bd82bd0456e4a6b4f1e36899a7",
+      "bytes": 12499
+    },
+    {
+      "archivo": "Registros/FINAL-06-apagado.json",
+      "sha256": "5acc86d72d12fcd5fcfa1236da4f1e247d117a68e9e54999be73a3ad9011cf7f",
+      "bytes": 394
+    },
+    {
+      "archivo": "Registros/FINAL-06-datos-despues-reinicio.json",
+      "sha256": "d26a2c43ecb7c15209b1b4e8ffbfa858d3a54c415d86320cffddc722f1901f56",
+      "bytes": 2626
+    },
+    {
+      "archivo": "Registros/FINAL-06-Flowable-despues-reinicio.json",
+      "sha256": "276c9873f119f01755452f56021962caa1cbbb90ed5a8dc19d765c1006e8e25d",
+      "bytes": 9985
+    },
+    {
+      "archivo": "Registros/FINAL-07-despues-registro.json",
+      "sha256": "76966098b29cb0e21beb668e22fb96d17700aa1eb360a4dee05a37f2f08e208e",
+      "bytes": 5479
+    },
+    {
+      "archivo": "Registros/FINAL-07-despues-seguimiento.json",
+      "sha256": "24c92034b12b853bef457bd877463e473303d17afa7122a8338bb69f007d6f22",
+      "bytes": 5663
+    }
+  ]
+}

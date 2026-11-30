@@ -1,0 +1,181 @@
+{
+  "fechaUTC": "2026-11-29T15:08:35.107269+00:00",
+  "comparacion": {
+    "procesosMismosIds": true,
+    "tareasMismosIds": true,
+    "historialConservado": true
+  },
+  "comprobaciones": {
+    "procesos": {
+      "http": 200,
+      "respuesta": {
+        "data": [
+          {
+            "id": "22768f58-ec06-11f1-8f3c-0a002700000b",
+            "url": "http://localhost:8080/flowable-rest/service/runtime/process-instances/22768f58-ec06-11f1-8f3c-0a002700000b",
+            "name": null,
+            "businessKey": "web-1ccd5d33-339c-49c6-8db1-dac8f11c9592",
+            "businessStatus": null,
+            "suspended": false,
+            "ended": false,
+            "processDefinitionId": "peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionUrl": "http://localhost:8080/flowable-rest/service/repository/process-definitions/peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionName": "Peluditos Pet Chile - TO-BE Entrega 4",
+            "processDefinitionDescription": "Este modelo representa los dos recorridos integrados de Peluditos Pet Chile: 1) Registro del potencial cliente y seguimiento comercial (con los External Workers guardar-cliente-peluditos y actualizar-seguimiento-peluditos), y 2) Gestion de campanas, cumpleanos de mascotas y fechas especiales filtrando por fecha/mes y tipo/tamano de mascota (con los External Workers seleccionar-clientes-campana y registrar-seguimiento-campana, incluyendo la compuerta exclusiva para validar si existen clientes elegibles).",
+            "activityId": null,
+            "startUserId": "rest-admin",
+            "startTime": "2026-11-29T15:04:11.735Z",
+            "superProcessInstanceId": null,
+            "variables": [],
+            "callbackId": null,
+            "callbackType": null,
+            "referenceId": null,
+            "referenceType": null,
+            "propagatedStageInstanceId": null,
+            "tenantId": "",
+            "completed": false
+          }
+        ],
+        "total": 1,
+        "start": 0,
+        "sort": "id",
+        "order": "asc",
+        "size": 1
+      }
+    },
+    "tareas": {
+      "http": 200,
+      "respuesta": {
+        "data": [
+          {
+            "id": "22a343d6-ec06-11f1-8f3c-0a002700000b",
+            "url": "http://localhost:8080/flowable-rest/service/runtime/tasks/22a343d6-ec06-11f1-8f3c-0a002700000b",
+            "owner": null,
+            "assignee": "rest-admin",
+            "delegationState": null,
+            "name": "Atender y responder consulta del cliente",
+            "description": null,
+            "createTime": "2026-11-29T15:04:12.028Z",
+            "dueDate": null,
+            "priority": 50,
+            "suspended": false,
+            "claimTime": null,
+            "taskDefinitionKey": "FormTask_3",
+            "scopeDefinitionId": null,
+            "scopeId": null,
+            "subScopeId": null,
+            "scopeType": null,
+            "propagatedStageInstanceId": null,
+            "tenantId": "",
+            "category": null,
+            "formKey": null,
+            "parentTaskId": null,
+            "parentTaskUrl": null,
+            "executionId": "22768f5c-ec06-11f1-8f3c-0a002700000b",
+            "executionUrl": "http://localhost:8080/flowable-rest/service/runtime/executions/22768f5c-ec06-11f1-8f3c-0a002700000b",
+            "processInstanceId": "22768f58-ec06-11f1-8f3c-0a002700000b",
+            "processInstanceUrl": "http://localhost:8080/flowable-rest/service/runtime/process-instances/22768f58-ec06-11f1-8f3c-0a002700000b",
+            "processDefinitionId": "peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionUrl": "http://localhost:8080/flowable-rest/service/repository/process-definitions/peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "variables": []
+          }
+        ],
+        "total": 1,
+        "start": 0,
+        "sort": "id",
+        "order": "asc",
+        "size": 1
+      }
+    },
+    "historial": {
+      "http": 200,
+      "respuesta": {
+        "data": [
+          {
+            "id": "22768f58-ec06-11f1-8f3c-0a002700000b",
+            "url": "http://localhost:8080/flowable-rest/service/history/historic-process-instances/22768f58-ec06-11f1-8f3c-0a002700000b",
+            "name": null,
+            "businessKey": "web-1ccd5d33-339c-49c6-8db1-dac8f11c9592",
+            "businessStatus": null,
+            "processDefinitionId": "peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionUrl": "http://localhost:8080/flowable-rest/service/repository/process-definitions/peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionName": "Peluditos Pet Chile - TO-BE Entrega 4",
+            "processDefinitionDescription": "Este modelo representa los dos recorridos integrados de Peluditos Pet Chile: 1) Registro del potencial cliente y seguimiento comercial (con los External Workers guardar-cliente-peluditos y actualizar-seguimiento-peluditos), y 2) Gestion de campanas, cumpleanos de mascotas y fechas especiales filtrando por fecha/mes y tipo/tamano de mascota (con los External Workers seleccionar-clientes-campana y registrar-seguimiento-campana, incluyendo la compuerta exclusiva para validar si existen clientes elegibles).",
+            "startTime": "2026-11-29T15:04:11.735Z",
+            "endTime": null,
+            "durationInMillis": null,
+            "startUserId": "rest-admin",
+            "startActivityId": "startnoneevent1",
+            "endActivityId": null,
+            "deleteReason": null,
+            "superProcessInstanceId": null,
+            "variables": [],
+            "callbackId": null,
+            "callbackType": null,
+            "referenceId": null,
+            "referenceType": null,
+            "propagatedStageInstanceId": null,
+            "tenantId": ""
+          },
+          {
+            "id": "8627b769-ec04-11f1-8f3c-0a002700000b",
+            "url": "http://localhost:8080/flowable-rest/service/history/historic-process-instances/8627b769-ec04-11f1-8f3c-0a002700000b",
+            "name": null,
+            "businessKey": "web-a965ee2f-097e-4c95-9caf-b93c5f44298d",
+            "businessStatus": null,
+            "processDefinitionId": "peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionUrl": "http://localhost:8080/flowable-rest/service/repository/process-definitions/peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionName": "Peluditos Pet Chile - TO-BE Entrega 4",
+            "processDefinitionDescription": "Este modelo representa los dos recorridos integrados de Peluditos Pet Chile: 1) Registro del potencial cliente y seguimiento comercial (con los External Workers guardar-cliente-peluditos y actualizar-seguimiento-peluditos), y 2) Gestion de campanas, cumpleanos de mascotas y fechas especiales filtrando por fecha/mes y tipo/tamano de mascota (con los External Workers seleccionar-clientes-campana y registrar-seguimiento-campana, incluyendo la compuerta exclusiva para validar si existen clientes elegibles).",
+            "startTime": "2026-11-29T14:52:39.997Z",
+            "endTime": "2026-11-29T14:53:37.762Z",
+            "durationInMillis": 57765,
+            "startUserId": "rest-admin",
+            "startActivityId": "startnoneevent1",
+            "endActivityId": "EndNoneEvent_19",
+            "deleteReason": null,
+            "superProcessInstanceId": null,
+            "variables": [],
+            "callbackId": null,
+            "callbackType": null,
+            "referenceId": null,
+            "referenceType": null,
+            "propagatedStageInstanceId": null,
+            "tenantId": ""
+          },
+          {
+            "id": "e7a8eaaa-ec03-11f1-8f3c-0a002700000b",
+            "url": "http://localhost:8080/flowable-rest/service/history/historic-process-instances/e7a8eaaa-ec03-11f1-8f3c-0a002700000b",
+            "name": null,
+            "businessKey": "web-9b33c93f-6108-47e1-a994-dff564bea60d",
+            "businessStatus": null,
+            "processDefinitionId": "peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionUrl": "http://localhost:8080/flowable-rest/service/repository/process-definitions/peluditosPetChileTOBE12:1:34ad8508-ec03-11f1-8f3c-0a002700000b",
+            "processDefinitionName": "Peluditos Pet Chile - TO-BE Entrega 4",
+            "processDefinitionDescription": "Este modelo representa los dos recorridos integrados de Peluditos Pet Chile: 1) Registro del potencial cliente y seguimiento comercial (con los External Workers guardar-cliente-peluditos y actualizar-seguimiento-peluditos), y 2) Gestion de campanas, cumpleanos de mascotas y fechas especiales filtrando por fecha/mes y tipo/tamano de mascota (con los External Workers seleccionar-clientes-campana y registrar-seguimiento-campana, incluyendo la compuerta exclusiva para validar si existen clientes elegibles).",
+            "startTime": "2026-11-29T14:48:14.086Z",
+            "endTime": "2026-11-29T14:49:52.375Z",
+            "durationInMillis": 98289,
+            "startUserId": "rest-admin",
+            "startActivityId": "startnoneevent1",
+            "endActivityId": "Event_0zovcf7",
+            "deleteReason": null,
+            "superProcessInstanceId": null,
+            "variables": [],
+            "callbackId": null,
+            "callbackType": null,
+            "referenceId": null,
+            "referenceType": null,
+            "propagatedStageInstanceId": null,
+            "tenantId": ""
+          }
+        ],
+        "total": 3,
+        "start": 0,
+        "sort": "processInstanceId",
+        "order": "asc",
+        "size": 3
+      }
+    }
+  }
+}
