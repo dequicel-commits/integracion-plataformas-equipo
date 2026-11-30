@@ -180,7 +180,7 @@ public class App {
                 Map<String, Object> payload = new LinkedHashMap<>();
                 payload.put("clienteNombre", leerTexto(vars, "clienteNombre", "Camila Rojas"));
                 payload.put("clienteTelefono", leerTexto(vars, "clienteTelefono", "+56987654321"));
-                payload.put("clienteCorreo", leerTexto(vars, "clienteCorreo", "camila.rojas@correo.cl"));
+                payload.put("clienteCorreo", leerTexto(vars, "clienteCorreo", null));    
                 payload.put("clienteCanalContacto", leerTexto(vars, "clienteCanalContacto", "Instagram"));
                 payload.put("clienteFechaConsulta",
                         leerTexto(vars, "clienteFechaConsulta", LocalDate.now().toString()));
@@ -209,7 +209,7 @@ public class App {
                 payload.put("tamanoMascota", tamanoMascota);
                 payload.put("mascotaNombre", leerTexto(vars, "mascotaNombre", ""));
 
-                payload.put("mascotaCumpleano", leerTexto(vars, "mascotaCumpleano", "2026-11-15"));
+                payload.put("mascotaCumpleano", leerTexto(vars, "mascotaCumpleano", null));
                 payload.put("mascotaObservaciones", obsMascota);
 
                 // Nuevos campos de alergias del formulario BPMN
