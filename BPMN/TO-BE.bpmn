@@ -48,6 +48,18 @@
         <design:stencilsuperid><![CDATA[Task]]></design:stencilsuperid>
       </extensionElements>
     </serviceTask>
+
+<serviceTask
+    id="Task_ConsultarPendientesCampana"
+    name="Consultar clientes pendientes de campaña"
+    flowable:type="external-worker"
+    flowable:topic="consultar-pendientes-campana"
+    flowable:exclusive="false">
+  <extensionElements>
+    <design:stencilid><![CDATA[ExternalWorkerTask]]></design:stencilid>
+    <design:stencilsuperid><![CDATA[Task]]></design:stencilsuperid>
+  </extensionElements>
+</serviceTask>
     <serviceTask id="FormTask_13" name="Actualizar estado a Compra realizada" flowable:type="external-worker" flowable:topic="actualizar-seguimiento-peluditos" flowable:exclusive="false">
       <extensionElements>
         <design:stencilid><![CDATA[ExternalWorkerTask]]></design:stencilid>
@@ -166,11 +178,21 @@
         <design:stencilid><![CDATA[SequenceFlow]]></design:stencilid>
       </extensionElements>
     </sequenceFlow>
-    <sequenceFlow id="SequenceFlow_32" sourceRef="FormTask_29" targetRef="EndNoneEvent_31">
-      <extensionElements>
-        <design:stencilid><![CDATA[SequenceFlow]]></design:stencilid>
-      </extensionElements>
-    </sequenceFlow>
+
+<sequenceFlow id="SequenceFlow_32"
+              sourceRef="FormTask_29"
+              targetRef="Task_ConsultarPendientesCampana">
+  <extensionElements>
+    <design:stencilid><![CDATA[SequenceFlow]]></design:stencilid>
+  </extensionElements>
+</sequenceFlow>
+<sequenceFlow id="SequenceFlow_ConsultarPendientes_Fin"
+              sourceRef="Task_ConsultarPendientesCampana"
+              targetRef="EndNoneEvent_31">
+  <extensionElements>
+    <design:stencilid><![CDATA[SequenceFlow]]></design:stencilid>
+  </extensionElements>
+</sequenceFlow>
     <sequenceFlow id="Flow_0fpo986" sourceRef="FormTask_13" targetRef="Event_0zovcf7">
       <extensionElements>
         <design:stencilid><![CDATA[SequenceFlow]]></design:stencilid>
@@ -252,6 +274,9 @@
       <bpmndi:BPMNShape bpmnElement="FormTask_29" id="BPMNShape_FormTask_29">
         <omgdc:Bounds height="80.0" width="100.0" x="970.0" y="515.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_Task_ConsultarPendientesCampana" bpmnElement="Task_ConsultarPendientesCampana">
+        <omgdc:Bounds height="80.0" width="100.0" x="1120.0" y="515.0"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="FormTask_13" id="BPMNShape_FormTask_13">
         <omgdc:Bounds height="80.0" width="100.0" x="999.2019257670629" y="138.181514105055"></omgdc:Bounds>
       </bpmndi:BPMNShape>
@@ -286,9 +311,9 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="EndNoneEvent_31" id="BPMNShape_EndNoneEvent_31">
-        <omgdc:Bounds height="28.0" width="28.0" x="1135.0" y="541.0"></omgdc:Bounds>
+<omgdc:Bounds height="28.0" width="28.0" x="1290.0" y="541.0"></omgdc:Bounds>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="18.0" width="115.0" x="1092.0" y="575.0"></omgdc:Bounds>
+          <omgdc:Bounds height="18.0" width="115.0" x="1246.5" y="575.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="EndNoneEvent_SinClientes" id="BPMNShape_EndNoneEvent_SinClientes">
@@ -344,9 +369,13 @@
         <omgdi:waypoint x="915.0" y="555.0"></omgdi:waypoint>
         <omgdi:waypoint x="970.0" y="555.0"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge bpmnElement="SequenceFlow_32" id="BPMNEdge_SequenceFlow_32" flowable:sourceDockerX="50.0" flowable:sourceDockerY="40.0" flowable:targetDockerX="14.0" flowable:targetDockerY="14.0">
+      <bpmndi:BPMNEdge bpmnElement="SequenceFlow_32" id="BPMNEdge_SequenceFlow_32" flowable:sourceDockerX="50.0" flowable:sourceDockerY="40.0" flowable:targetDockerX="50.0" flowable:targetDockerY="40.0">
         <omgdi:waypoint x="1070.0" y="555.0"></omgdi:waypoint>
-        <omgdi:waypoint x="1135.0" y="555.0"></omgdi:waypoint>
+        <omgdi:waypoint x="1120.0" y="555.0"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="SequenceFlow_ConsultarPendientes_Fin" id="BPMNEdge_SequenceFlow_ConsultarPendientes_Fin" flowable:sourceDockerX="50.0" flowable:sourceDockerY="40.0" flowable:targetDockerX="14.0" flowable:targetDockerY="14.0">
+        <omgdi:waypoint x="1220.0" y="555.0"></omgdi:waypoint>
+        <omgdi:waypoint x="1290.0" y="555.0"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="SequenceFlow_12" id="BPMNEdge_SequenceFlow_12" flowable:sourceDockerX="20.0" flowable:sourceDockerY="20.0" flowable:targetDockerX="50.0" flowable:targetDockerY="40.0">
         <omgdi:waypoint x="933.593265685824" y="296.0"></omgdi:waypoint>
