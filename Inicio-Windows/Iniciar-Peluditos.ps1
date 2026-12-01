@@ -191,7 +191,7 @@ Write-Host "DIAGNOSTICO: Version actualizada del inicio automatico."
 
 $disponible = $false
 
-for ($i = 0; $i -lt 60; $i++) {
+for ($i = 0; $i -lt 300; $i++) {
     Start-Sleep -Seconds 2
 
     $codigoHttp = curl.exe --silent --output NUL --write-out "%{http_code}" --max-time 3 "http://localhost:7072/api/seguimiento"
