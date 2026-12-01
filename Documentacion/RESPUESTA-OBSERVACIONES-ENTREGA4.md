@@ -84,10 +84,29 @@ Las credenciales se ingresan al momento de configurar el entorno, sin necesidad 
 
 También se actualizó la guía de ejecución, incluyendo los requisitos de software, la configuración de los componentes, el despliegue BPMN y el orden de inicio de los servicios.
 
+### Mejora del inicio automático en Windows
+
+Se incorporó un procedimiento de inicio automático mediante el archivo `Abrir-Peluditos.cmd`, facilitando la ejecución de los componentes del sistema una vez realizada su instalación y configuración inicial.
+
+Este procedimiento permite:
+
+- Iniciar Apache Tomcat cuando no está activo.
+- Verificar la disponibilidad de Flowable.
+- Solicitar las credenciales de Flowable manteniendo la contraseña oculta en la consola.
+- Configurar las variables de entorno necesarias.
+- Iniciar Jakarta REST y verificar su respuesta HTTP 200.
+- Iniciar los External Workers.
+- Abrir el panel de la emprendedora en el navegador.
+
+También se amplió el tiempo de espera de Jakarta para facilitar la descarga de dependencias de Maven durante la primera ejecución en un computador nuevo.
+
+Adicionalmente, mediante la prueba QA-09 se confirmó la instalación y ejecución del sistema en un entorno limpio utilizando Windows Sandbox, incluyendo la creación de las bases de datos y el registro de un cliente en el seguimiento comercial.
+
 **Documentación y evidencias:**
 
 - [Guía de ejecución](GUIA-EJECUCION.md)
 - [Arquitectura Entrega 4](../Arquitectura/Arquitectura_Peluditos_Entrega4.png)
+- [Inicio automático en Windows](../Evidencias/Integracion/Entrega-4/INT-Inicio-Automatico-Completo.png)
 
 ## 4. Evaluación y justificación de SQLite
 
@@ -168,5 +187,7 @@ Las observaciones realizadas durante la Entrega 3 permitieron orientar las prior
 Se amplió el alcance de las promociones, se incorporó el seguimiento individual por cliente, se definió un MVP acotado, se mejoró la configuración externa y se agregaron campos estructurados para las mascotas.
 
 También se justificó la permanencia de SQLite, reconociendo sus limitaciones y considerando alternativas para una futura ampliación del sistema.
+
+Como mejora adicional, se incorporó el inicio automático en Windows para facilitar la ejecución de la aplicación y reducir los pasos necesarios para su uso habitual.
 
 Con estas mejoras se buscó entregar una solución integrada y usable para la emprendedora, priorizando las funcionalidades principales del negocio.
