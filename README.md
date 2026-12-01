@@ -27,11 +27,9 @@ La solución integra las siguientes tecnologías:
 | Integrante | Rol en Entrega 4 |
 |---|---|
 | Elvis Brayan Gutiérrez Bernal | Implementador |
-| Felipe Octavio Quicel Soto | Por confirmar |
-| Geraldine Andrea González Acuña | Por confirmar |
-| Lautaro Nelson Salinas Alvear | Por confirmar |
-
-**Nota:** Los roles pendientes deben actualizarse según la distribución definitiva acordada por el equipo.
+| Felipe Octavio Quicel Soto | QA / Tester |
+| Geraldine Andrea González Acuña | Integradora |
+| Lautaro Nelson Salinas Alvear | Modelador BPMN |
 
 ## 2. Objetivo del proyecto
 

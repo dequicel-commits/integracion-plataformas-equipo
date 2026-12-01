@@ -13,20 +13,27 @@ La solución está compuesta por una interfaz web propia, servicios Jakarta REST
 
 El sistema permite registrar clientes y mascotas, realizar el seguimiento comercial y gestionar promociones de cumpleaños, fechas especiales y otras oportunidades comerciales.
 
+### 1.1. Instalación inicial vs. uso diario
+
+Para facilitar la operación del sistema, esta guía diferencia dos momentos:
+
+- **Instalación inicial (una sola vez en el computador):** instalar requisitos de software (Sección 2), descargar el repositorio (Sección 3), configurar Apache Tomcat y Flowable OSS con base H2 persistente y desplegar el BPMN (Sección 5), y compilar los proyectos Maven `servicio-peluditos` y `external-worker-peluditos` (Secciones 6.2 y 7.2).
+- **Uso diario por la emprendedora:** con Tomcat/Flowable en ejecución, basta con abrir `Inicio-Windows\Abrir-Peluditos.cmd` (Sección 8.1) o iniciar los componentes manualmente (Sección 8) y trabajar desde la interfaz web (Secciones 9 y 10). Al finalizar la jornada, cerrar los componentes según la Sección 17.
+
 ## 2. Requisitos de software
 
-| Herramienta | Versión de referencia |
-|---|---|
-| Java JDK | 17 |
-| Apache Maven | 3.10.0 |
-| Flowable OSS | 7.2.0 |
-| Apache Tomcat | 10.1.60 |
-| Jakarta REST | Jersey 3.1.11 |
-| SQLite JDBC | 3.47.1.0 |
-| H2 | Base de datos del motor Flowable |
-| Git | Control de versiones |
-| Visual Studio Code | Editor de código opcional |
-| Navegador web | Edge, Chrome o equivalente |
+| Herramienta | Versión de referencia | Descarga oficial |
+|---|---|---|
+| Java JDK | 17 | [Eclipse Temurin (Adoptium) JDK 17](https://adoptium.net/temurin/releases/?version=17) |
+| Apache Maven | 3.9+ | [Apache Maven Downloads](https://maven.apache.org/download.cgi) |
+| Flowable OSS | 7.2.0 | [Flowable Engine Releases (GitHub)](https://github.com/flowable/flowable-engine/releases) |
+| Apache Tomcat | 10.1.x (referencia 10.1.60) | [Apache Tomcat 10 Downloads](https://tomcat.apache.org/download-10.cgi) |
+| Jakarta REST | Jersey 3.1.11 | Gestionado automáticamente por Maven |
+| SQLite JDBC | 3.47.1.0 | Gestionado automáticamente por Maven |
+| H2 | Base de datos del motor Flowable | Incluido en Flowable OSS |
+| Git | Control de versiones | [Git Downloads](https://git-scm.com/downloads) |
+| Visual Studio Code | Editor de código opcional | [Visual Studio Code](https://code.visualstudio.com/) |
+| Navegador web | Edge, Chrome o equivalente | Navegador instalado en Windows |
 
 Los proyectos Maven están configurados para compilar con Java 17. También se realizaron pruebas anteriores utilizando JDK 21.
 
@@ -79,6 +86,7 @@ Esto permite evitar la pérdida de modificaciones pendientes.
 | interfaz-peluditos | Interfaz HTML, CSS y JavaScript |
 | servicio-peluditos | Servicios Jakarta REST y persistencia SQLite |
 | external-worker-peluditos | Aplicación Java de los cinco Workers |
+| Inicio-Windows | Scripts de inicio rápido en Windows (`Abrir-Peluditos.cmd` e `Iniciar-Peluditos.ps1`) |
 | Documentacion | Documentación técnica y funcional |
 | Evidencias | Capturas y resultados de pruebas |
 | Actas | Registros de coordinación |
@@ -174,6 +182,10 @@ Durante las pruebas locales del 30 de noviembre se utilizó la versión 4 del pr
 El número de versión puede ser diferente en una instalación nueva.
 
 No es necesario desplegar nuevamente el proceso si la versión requerida ya se encuentra disponible.
+
+El diagrama actualizado del proceso ejecutable con los cinco External Workers puede consultarse en:
+
+![Proceso BPMN TO-BE Entrega 4](../BPMN/TO-BE-Entrega4.png)
 
 ## 6. Configuración de Jakarta REST
 
@@ -330,6 +342,23 @@ Para utilizar la aplicación se recomienda seguir este orden:
 5. Abrir la interfaz desde el navegador.
 
 SQLite se inicializa automáticamente al ejecutar Jakarta REST.
+
+### 8.1. Inicio rápido diario en Windows (`Inicio-Windows\Abrir-Peluditos.cmd`)
+
+Una vez completada la instalación inicial (Tomcat con Flowable OSS disponible, proceso BPMN desplegado y proyectos Maven compilados), para el uso diario en Windows se puede iniciar la plataforma en un solo paso haciendo doble clic sobre:
+
+```text
+Inicio-Windows\Abrir-Peluditos.cmd
+```
+
+Este acceso directo ejecuta `Inicio-Windows\Iniciar-Peluditos.ps1`, que realiza automáticamente las siguientes acciones:
+
+1. Verifica que Apache Tomcat y Flowable REST respondan en el puerto `8080`.
+2. Configura las variables de entorno necesarias, incluyendo `PELU_CAMPANAS_HABILITADAS=true` para habilitar el módulo de promociones, e inicia el servicio Jakarta REST en `http://localhost:7072` (creando `servicio-peluditos\peluditos.db` automáticamente si aún no existe).
+3. Inicia la aplicación de los cinco External Workers en modo continuo.
+4. Abre automáticamente el panel de la emprendedora en el navegador predeterminado.
+
+Las ventanas de consola abiertas por el script deben permanecer activas mientras se utiliza el sistema.
 
 ## 9. Acceso a la interfaz web
 
@@ -666,6 +695,7 @@ No es necesario eliminar las bases de datos para volver a iniciar el sistema.
 - [Evidencias de implementación](../Evidencias/Implementacion/Entrega-4/)
 - [Evidencias QA](../Evidencias/QA/Entrega-4/)
 - [Modelos BPMN](../BPMN/)
+- [Diagrama BPMN TO-BE Entrega 4](../BPMN/TO-BE-Entrega4.png)
 - [Actas de reunión](../Actas/)
 - [Videos del proyecto](../Videos/)
 
