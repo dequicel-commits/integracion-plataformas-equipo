@@ -3,6 +3,8 @@ title: Arquitectura de la Solución - Peluditos Pet Chile - Entrega 4
 ---
 flowchart TB
 
+    INICIO["Inicio automático en Windows<br/>Abrir-Peluditos.cmd<br/>Iniciar-Peluditos.ps1"]
+
     subgraph WEB["1. Interfaces web"]
         direction LR
         CLIENTE["Interfaz del cliente<br/>Registro de consultas<br/>Mascotas y alergias"]
@@ -27,6 +29,11 @@ flowchart TB
 
     CONFIG["Configuración externa<br/>Variables de entorno<br/>Hosts, puertos, URLs y credenciales"]
 
+    INICIO -.->|"1. Iniciar y verificar"| FLOWABLE
+    INICIO -.->|"2. Iniciar y verificar"| API
+    INICIO -.->|"3. Iniciar"| WORKER
+    INICIO -.->|"4. Abrir navegador"| EMPRENDEDORA
+
     CLIENTE -->|"Registrar consulta"| API
     EMPRENDEDORA -->|"Consultar y gestionar"| API
 
@@ -41,6 +48,7 @@ flowchart TB
     CONFIG -.-> API
     CONFIG -.-> WORKER
 
+    style INICIO fill:#e0f2fe,stroke:#0284c7
     style WEB fill:#eff8f5,stroke:#247964
     style SERVICIOS fill:#edf3fc,stroke:#4679b5
     style WORKERS fill:#fff7e8,stroke:#c58a36
