@@ -72,33 +72,92 @@ if ($puerto) {
 
 Write-Host "Puerto 7072 disponible."
 
-# PASO 3: Verificar Flowable
-Write-Host "[3/6] Verificando Flowable OSS..."
+# PASO 3: Iniciar Tomcat y verificar Flowable
+Write-Host "[3/6] Comprobando Tomcat y Flowable OSS..."
 
-$credencial = Get-Credential `
-    -UserName "rest-admin" `
-    -Message "Credenciales de Flowable OSS"
+$tomcatActivo = Get-NetTCPConnection `
+    -LocalPort 8080 `
+    -State Listen `
+    -ErrorAction SilentlyContinue
+
+if (!$tomcatActivo) {
+
+    Write-Host "Iniciando Apache Tomcat..."
+
+    if (!$env:CATALINA_HOME) {
+        $env:CATALINA_HOME = Read-Host "Ingresa la carpeta de Apache Tomcat"
+    }
+
+    $inicioTomcat = Join-Path $env:CATALINA_HOME "bin\startup.bat"
+
+    if (!(Test-Path $inicioTomcat)) {
+        Write-Host "ERROR: No se encontro Apache Tomcat."
+        Read-Host "Presiona Enter para salir"
+        exit 1
+    }
+
+        Start-Process `
+        -FilePath $inicioTomcat `
+        -WorkingDirectory (Join-Path $env:CATALINA_HOME "bin")
+
+ 
+
+} else {
+    Write-Host "El puerto 8080 ya esta activo."
+}
+
+$usuario = Read-Host "Usuario de Flowable (Enter para rest-admin)"
+
+if ([string]::IsNullOrWhiteSpace($usuario)) {
+    $usuario = "rest-admin"
+}
+
+$clave = Read-Host "Ingresa la contrasena de Flowable" -AsSecureString
+
+$credencial = [System.Management.Automation.PSCredential]::new($usuario, $clave)
 
 if ($null -eq $credencial) {
     Write-Host "No se ingresaron credenciales."
     exit 1
 }
 
-try {
-    $respuesta = Invoke-WebRequest `
-        -Uri "http://localhost:8080/flowable-rest/service/management/engine" `
-        -Credential $credencial `
-        -UseBasicParsing `
-        -TimeoutSec 10
+Write-Host "Esperando que Flowable este disponible..."
 
-    Write-Host "Flowable disponible. HTTP:" $respuesta.StatusCode
+$flowableDisponible = $false
+
+for ($i = 0; $i -lt 30; $i++) {
+
+    try {
+        $respuesta = Invoke-WebRequest `
+            -Uri "http://localhost:8080/flowable-rest/service/management/engine" `
+            -Credential $credencial `
+            -UseBasicParsing `
+            -TimeoutSec 5
+
+        if ($respuesta.StatusCode -eq 200) {
+            $flowableDisponible = $true
+            break
+        }
+    }
+    catch {
+        if ($_.Exception.Response.StatusCode -eq 401) {
+            Write-Host "ERROR: Credenciales incorrectas."
+            Read-Host "Presiona Enter para salir"
+            exit 1
+        }
+    }
+
+    Start-Sleep -Seconds 2
 }
-catch {
+
+if (!$flowableDisponible) {
     Write-Host "ERROR: Flowable no responde correctamente."
     Write-Host "Comprueba Apache Tomcat y las credenciales."
     Read-Host "Presiona Enter para salir"
     exit 1
 }
+
+Write-Host "Flowable disponible. HTTP 200."
 
 # PASO 4: Configurar variables de entorno
 Write-Host "[4/6] Configurando servicios..."
@@ -135,19 +194,11 @@ $disponible = $false
 for ($i = 0; $i -lt 60; $i++) {
     Start-Sleep -Seconds 2
 
-    try {
-        $resultado = Invoke-WebRequest `
-            -Uri "http://localhost:7072/api/seguimiento" `
-            -UseBasicParsing `
-            -TimeoutSec 2
+    $codigoHttp = curl.exe --silent --output NUL --write-out "%{http_code}" --max-time 3 "http://localhost:7072/api/seguimiento"
 
-        if ($resultado.StatusCode -eq 200) {
-            $disponible = $true
-            break
-        }
-    }
-    catch {
-        # El servidor puede estar iniciando
+    if ($codigoHttp -eq "200") {
+        $disponible = $true
+        break
     }
 }
 
