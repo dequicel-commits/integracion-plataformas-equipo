@@ -33,7 +33,6 @@ $rutasNecesarias = @(
     $servicio,
     $worker,
     $interfaz,
-    $baseDatos,
     $scriptJakarta,
     $scriptWorker,
     $rutaPowerShell
@@ -108,6 +107,7 @@ $env:PELU_HOST = "localhost"
 $env:PELU_PORT = "7072"
 $env:PELU_DB_PATH = $baseDatos
 $env:PELU_INTERFAZ_PATH = $interfaz
+$env:PELU_CAMPANAS_HABILITADAS = "true"
 
 $env:FLOWABLE_REST_URL = "http://localhost:8080/flowable-rest/service"
 $env:FLOWABLE_API_URL = "http://localhost:8080/flowable-rest/external-job-api"
