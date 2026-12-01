@@ -80,12 +80,16 @@ Base de datos SQLite (peluditos.db)
 
 | Componente | Función |
 |---|---|
-| Interfaz web | Registro y seguimiento de clientes |
+| Interfaz web | Registro de consultas, seguimiento comercial y gestión de promociones |
 | Jakarta REST | Comunicación entre interfaz, Flowable y base de datos |
-| Flowable OSS | Orquestación del proceso BPMN |
-| External Worker 1 | Registro automático del cliente y mascota |
-| External Worker 2 | Actualización automática del seguimiento comercial |
-| SQLite | Persistencia de datos de clientes y mascotas |
+| Flowable OSS | Orquestación del proceso BPMN (`peluditosPetChileTOBE12`) |
+| External Worker 1 | Registro automático del cliente y mascota (`guardar-cliente-peluditos`) |
+| External Worker 2 | Actualización automática del seguimiento comercial (`actualizar-seguimiento-peluditos`) |
+| External Worker 3 | Selección de clientes elegibles para promociones (`seleccionar-clientes-campana`) |
+| External Worker 4 | Registro de resultados de seguimiento promocional (`registrar-seguimiento-campana`) |
+| External Worker 5 | Consulta de clientes pendientes de campaña (`consultar-pendientes-campana`) |
+| Inicio automático (`Inicio-Windows`) | Arranque integrado de Tomcat/Flowable, Jakarta REST, Workers y navegador |
+| SQLite | Persistencia de datos de clientes, mascotas, seguimientos y promociones |
 
 ## 4. Estructura del repositorio
 
@@ -96,39 +100,40 @@ integracion-plataformas-equipo/
 |-- Actas/
 |-- Arquitectura/
 |-- BPMN/
+|-- Inicio-Windows/
 |-- interfaz-peluditos/
 |-- servicio-peluditos/
 |-- external-worker-peluditos/
 |-- Documentacion/
 |   |-- Analisis/
 |   |-- GUIA-EJECUCION.md
+|   |-- RESPUESTA-OBSERVACIONES-ENTREGA4.md
 |   |-- IMPLEMENTACION-ENTREGA3.md
 |   |-- Informe-Pruebas-QA-Entrega3.md
 |
 |-- Evidencias/
 |   |-- BPMN/
 |   |-- Implementacion/
+|   |-- Integracion/
 |   |-- QA/
 |
 |-- Videos/
 ```
-
-Las carpetas de evidencias y videos de la Entrega 4 deben organizarse antes de realizar la entrega definitiva.
 
 ## 5. Requisitos para ejecutar el proyecto
 
 Se recomienda disponer de:
 
 - Windows 11 o un sistema compatible con Java.
-- JDK 21.
+- JDK 17 (compatible también con JDK 21).
 - Apache Maven 3.9 o compatible.
 - Apache Tomcat 10.1.
 - Flowable OSS 7.2.
-- Visual Studio Code u otro editor.
+- Visual Studio Code u otro editor (opcional).
 - Un navegador web.
 - Acceso al repositorio del proyecto.
 
-**Importante:** Flowable OSS debe estar correctamente desplegado y conectado a una base de datos relacional persistente. SQLite se utiliza para almacenar los datos comerciales del sistema.
+**Importante:** Flowable OSS debe estar correctamente desplegado y conectado a una base de datos relacional persistente (H2). SQLite se utiliza para almacenar los datos comerciales del sistema.
 
 ## 6. Configuración mediante variables de entorno
 
@@ -140,11 +145,13 @@ La aplicación utiliza variables de entorno para evitar que direcciones, puertos
 | `PELU_PORT` | Puerto de Jakarta REST | `7072` |
 | `PELU_DB_PATH` | Ruta del archivo SQLite | `peluditos.db` |
 | `PELU_INTERFAZ_PATH` | Ruta de la interfaz web | `../interfaz-peluditos` |
+| `PELU_CAMPANAS_HABILITADAS` | Habilita el módulo de promociones | `true` |
 | `FLOWABLE_REST_URL` | API REST general de Flowable | `http://localhost:8080/flowable-rest/service` |
 | `FLOWABLE_API_URL` | API para tareas externas de Flowable | `http://localhost:8080/flowable-rest/external-job-api` |
 | `FLOWABLE_USER` | Usuario de autenticación de Flowable | `rest-admin` |
 | `FLOWABLE_PASSWORD` | Contraseña de Flowable | Configurar de forma segura |
 | `SERVICIO_PELUDITOS_URL` | Dirección del servicio comercial | `http://localhost:7072` |
+| `CATALINA_HOME` | Ruta de instalación de Apache Tomcat (usada por el inicio automático) | `C:\tools\apache-tomcat-10.1` |
 
 ### Ejemplo de configuración en PowerShell
 
@@ -236,9 +243,23 @@ El servicio debe permanecer funcionando en:
 
 `http://localhost:7072/interfaz/seguimiento.html`
 
+**Gestión de promociones:**
+
+`http://localhost:7072/interfaz/campanas.html`
+
 **API de clientes:**
 
 `http://localhost:7072/api/clientes`
+
+### Inicio rápido automático en Windows
+
+Una vez realizada la instalación inicial, se puede iniciar toda la plataforma (Apache Tomcat/Flowable, Jakarta REST con promociones habilitadas, los cinco External Workers y el navegador) haciendo doble clic en:
+
+```text
+Inicio-Windows\Abrir-Peluditos.cmd
+```
+
+Para el detalle completo de instalación inicial y uso diario, consultar [Documentacion/GUIA-EJECUCION.md](Documentacion/GUIA-EJECUCION.md).
 
 ## 9. Ejecutar los External Workers
 

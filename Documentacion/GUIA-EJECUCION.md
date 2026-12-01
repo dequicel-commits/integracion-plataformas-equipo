@@ -18,7 +18,7 @@ El sistema permite registrar clientes y mascotas, realizar el seguimiento comerc
 Para facilitar la operación del sistema, esta guía diferencia dos momentos:
 
 - **Instalación inicial (una sola vez en el computador):** instalar requisitos de software (Sección 2), descargar el repositorio (Sección 3), configurar Apache Tomcat y Flowable OSS con base H2 persistente y desplegar el BPMN (Sección 5), y compilar los proyectos Maven `servicio-peluditos` y `external-worker-peluditos` (Secciones 6.2 y 7.2).
-- **Uso diario por la emprendedora:** con Tomcat/Flowable en ejecución, basta con abrir `Inicio-Windows\Abrir-Peluditos.cmd` (Sección 8.1) o iniciar los componentes manualmente (Sección 8) y trabajar desde la interfaz web (Secciones 9 y 10). Al finalizar la jornada, cerrar los componentes según la Sección 17.
+- **Uso diario por la emprendedora:** basta con hacer doble clic en `Inicio-Windows\Abrir-Peluditos.cmd` (Sección 8.1), que inicia automáticamente Apache Tomcat si está detenido, solicita las credenciales de Flowable, levanta Jakarta REST y los cinco External Workers y abre el navegador (o bien iniciar cada componente manualmente según la Sección 8). Al finalizar la jornada, cerrar los componentes según la Sección 17.
 
 ## 2. Requisitos de software
 
@@ -345,7 +345,7 @@ SQLite se inicializa automáticamente al ejecutar Jakarta REST.
 
 ### 8.1. Inicio rápido diario en Windows (`Inicio-Windows\Abrir-Peluditos.cmd`)
 
-Una vez completada la instalación inicial (Tomcat con Flowable OSS disponible, proceso BPMN desplegado y proyectos Maven compilados), para el uso diario en Windows se puede iniciar la plataforma en un solo paso haciendo doble clic sobre:
+Una vez completada la instalación inicial (Tomcat con `flowable-rest.war` configurado, proceso BPMN desplegado y proyectos Maven compilados), para el uso diario en Windows se puede iniciar toda la plataforma en un solo paso haciendo doble clic sobre:
 
 ```text
 Inicio-Windows\Abrir-Peluditos.cmd
@@ -353,12 +353,15 @@ Inicio-Windows\Abrir-Peluditos.cmd
 
 Este acceso directo ejecuta `Inicio-Windows\Iniciar-Peluditos.ps1`, que realiza automáticamente las siguientes acciones:
 
-1. Verifica que Apache Tomcat y Flowable REST respondan en el puerto `8080`.
-2. Configura las variables de entorno necesarias, incluyendo `PELU_CAMPANAS_HABILITADAS=true` para habilitar el módulo de promociones, e inicia el servicio Jakarta REST en `http://localhost:7072` (creando `servicio-peluditos\peluditos.db` automáticamente si aún no existe).
-3. Inicia la aplicación de los cinco External Workers en modo continuo.
-4. Abre automáticamente el panel de la emprendedora en el navegador predeterminado.
+1. Comprueba el puerto `8080`: si Apache Tomcat no está iniciado, lo arranca automáticamente utilizando la variable de entorno `CATALINA_HOME` (o solicitando la ruta de la carpeta de Tomcat si `CATALINA_HOME` no está definida).
+2. Solicita en consola el usuario (`Enter` para `rest-admin`) y la contraseña de Flowable OSS, y espera hasta confirmar respuesta HTTP `200` de Flowable REST.
+3. Configura las variables de entorno necesarias, incluyendo `PELU_CAMPANAS_HABILITADAS=true` para habilitar el módulo de promociones, e inicia el servicio Jakarta REST en `http://localhost:7072` (creando `servicio-peluditos\peluditos.db` automáticamente si aún no existe y considerando un tiempo de espera ampliado en la primera ejecución).
+4. Inicia la aplicación de los cinco External Workers en modo continuo.
+5. Abre automáticamente el panel de la emprendedora en el navegador predeterminado.
 
-Las ventanas de consola abiertas por el script deben permanecer activas mientras se utiliza el sistema.
+Las ventanas de consola abiertas por el script (Tomcat, Jakarta REST y External Workers) deben permanecer activas mientras se utiliza el sistema.
+
+![Inicio automático completo](../Evidencias/Integracion/Entrega-4/INT-Inicio-Automatico-Completo.png)
 
 ## 9. Acceso a la interfaz web
 
@@ -696,6 +699,7 @@ No es necesario eliminar las bases de datos para volver a iniciar el sistema.
 - [Evidencias QA](../Evidencias/QA/Entrega-4/)
 - [Modelos BPMN](../BPMN/)
 - [Diagrama BPMN TO-BE Entrega 4](../BPMN/TO-BE-Entrega4.png)
+- [Respuesta a observaciones Entrega 4](RESPUESTA-OBSERVACIONES-ENTREGA4.md)
 - [Actas de reunión](../Actas/)
 - [Videos del proyecto](../Videos/)
 
