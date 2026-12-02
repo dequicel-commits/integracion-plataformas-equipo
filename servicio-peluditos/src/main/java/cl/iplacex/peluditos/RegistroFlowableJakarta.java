@@ -202,12 +202,30 @@ final class RegistroFlowableJakarta {
      * trabajo del Worker 2.
      */
     synchronized Response avanzarSeguimiento(String casoId, JsonNode datos) {
-        boolean compraRealizada = datos.path("compraRealizada").asBoolean(true);
+
+        if (datos == null || !datos.isObject()
+                || !datos.path("compraRealizada").isBoolean()) {
+            return Response.status(400)
+                    .entity(Map.of(
+                            "mensaje", "Debes indicar si el cliente realizó una compra."))
+                    .build();
+        }
+
+        if (casoId == null || !casoId.matches("[a-zA-Z0-9_-]+")) {
+            return Response.status(400)
+                    .entity(Map.of("mensaje", "El ID del caso no es valido."))
+                    .build();
+        }
+
+        boolean compraRealizada = datos.path("compraRealizada").booleanValue();
+
         String observaciones = datos.path("clienteObservaciones").asText(
                 datos.path("observacionesSeguimiento").asText("")).trim();
-        Integer clienteId = datos.hasNonNull("clienteId") ? datos.path("clienteId").asInt() : null;
 
-        String estadoCompra = compraRealizada ? "Compra realizada" : "Sin compra";
+        String estadoCompra = compraRealizada
+                ? "Compra realizada"
+                : "Sin compra";
+
         String obsFinal = !observaciones.isEmpty()
                 ? observaciones
                 : (compraRealizada
@@ -215,44 +233,113 @@ final class RegistroFlowableJakarta {
                         : "Seguimiento finalizado: potencial cliente sin compra");
 
         try {
+
+            // Validar el cliente original antes de avanzar el proceso.
+            JsonNode variablesCaso = enviar(
+                    "/runtime/process-instances/" + casoId + "/variables",
+                    null);
+
+            int clienteIdOriginal = 0;
+
+            if (variablesCaso.isArray()) {
+                for (JsonNode variable : variablesCaso) {
+                    if ("clienteId".equals(variable.path("name").asText())) {
+                        JsonNode valor = variable.path("value");
+
+                        if (valor.isIntegralNumber() && valor.canConvertToInt()) {
+                            clienteIdOriginal = valor.intValue();
+                        }
+
+                        break;
+                    }
+                }
+            }
+
+            if (clienteIdOriginal <= 0) {
+                return Response.status(409)
+                        .entity(Map.of(
+                                "mensaje", "El caso no tiene un cliente registrado valido."))
+                        .build();
+            }
+
+            if (datos.has("clienteId")) {
+                JsonNode clienteSolicitado = datos.path("clienteId");
+
+                if (!clienteSolicitado.isIntegralNumber()
+                        || !clienteSolicitado.canConvertToInt()
+                        || clienteSolicitado.intValue() != clienteIdOriginal) {
+
+                    return Response.status(400)
+                            .entity(Map.of(
+                                    "mensaje", "El cliente seleccionado no corresponde a esta consulta."))
+                            .build();
+                }
+            }
+
             List<String> tareasCompletadas = new ArrayList<>();
 
-            // 1. Si FormTask_3 (Atender y responder consulta) esta pendiente, completarla
-            // primero
-            String filtroAtencion = "?processInstanceId=" + casoId + "&taskDefinitionKey=" + TAREA_ATENCION;
-            JsonNode pendientesAtencion = enviar("/runtime/tasks" + filtroAtencion, null).path("data");
+            // Completar la tarea de atencion si esta pendiente.
+            String filtroAtencion = "?processInstanceId=" + casoId
+                    + "&taskDefinitionKey=" + TAREA_ATENCION;
+
+            JsonNode pendientesAtencion = enviar(
+                    "/runtime/tasks" + filtroAtencion, null).path("data");
+
             if (!pendientesAtencion.isEmpty()) {
                 String tareaAtencionId = pendientesAtencion.get(0).path("id").asText();
-                enviar("/runtime/tasks/" + tareaAtencionId, Map.of("action", "complete"));
+
+                enviar("/runtime/tasks/" + tareaAtencionId,
+                        Map.of("action", "complete"));
+
                 tareasCompletadas.add(TAREA_ATENCION);
             }
 
-            // 2. Buscar FormTask_5 (Realizar seguimiento comercial) y completarla
-            String filtroSeguimiento = "?processInstanceId=" + casoId + "&taskDefinitionKey=" + TAREA_SEGUIMIENTO;
-            JsonNode pendientesSeguimiento = enviar("/runtime/tasks" + filtroSeguimiento, null).path("data");
+            // Buscar la tarea de seguimiento comercial.
+            String filtroSeguimiento = "?processInstanceId=" + casoId
+                    + "&taskDefinitionKey=" + TAREA_SEGUIMIENTO;
+
+            JsonNode pendientesSeguimiento = enviar(
+                    "/runtime/tasks" + filtroSeguimiento, null).path("data");
+
             if (pendientesSeguimiento.isEmpty()) {
                 return Response.status(409)
                         .entity(Map.of(
-                                "mensaje",
-                                "No hay tarea de seguimiento pendiente para el caso " + casoId
-                                        + ". Verifica que el Worker 1 (guardar-cliente-peluditos) ya se haya ejecutado."))
+                                "mensaje", "No hay tarea de seguimiento pendiente para el caso " + casoId))
                         .build();
             }
 
             List<Map<String, Object>> variables = new ArrayList<>();
-            variables.add(Map.of("name", "compraRealizada", "value", compraRealizada));
-            variables.add(Map.of("name", "resultadoSeguimiento", "value", estadoCompra));
-            variables.add(Map.of("name", "observacionesSeguimiento", "value", obsFinal));
-            variables.add(Map.of("name", "clienteObservaciones", "value", obsFinal));
-            if (clienteId != null && clienteId > 0) {
-                variables.add(Map.of("name", "clienteId", "value", clienteId));
-            }
 
-            String tareaSeguimientoId = pendientesSeguimiento.get(0).path("id").asText();
-            enviar("/runtime/tasks/" + tareaSeguimientoId, Map.of("action", "complete", "variables", variables));
+            variables.add(Map.of(
+                    "name", "compraRealizada",
+                    "value", compraRealizada));
+
+            variables.add(Map.of(
+                    "name", "resultadoSeguimiento",
+                    "value", estadoCompra));
+
+            variables.add(Map.of(
+                    "name", "observacionesSeguimiento",
+                    "value", obsFinal));
+
+            variables.add(Map.of(
+                    "name", "clienteObservaciones",
+                    "value", obsFinal));
+
+            // Se conserva el clienteId original registrado por el Worker 1.
+
+            String tareaSeguimientoId = pendientesSeguimiento.get(0)
+                    .path("id").asText();
+
+            enviar("/runtime/tasks/" + tareaSeguimientoId,
+                    Map.of(
+                            "action", "complete",
+                            "variables", variables));
+
             tareasCompletadas.add(TAREA_SEGUIMIENTO);
 
             Map<String, Object> respuesta = new LinkedHashMap<>();
+
             respuesta.put("estado", "OK");
             respuesta.put("casoId", casoId);
             respuesta.put("compraRealizada", compraRealizada);
@@ -265,11 +352,14 @@ final class RegistroFlowableJakarta {
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+
             return Response.status(503)
-                    .entity(Map.of("mensaje", "Se interrumpió la conexión con Flowable."))
+                    .entity(Map.of("mensaje", "Se interrumpio la conexion con Flowable."))
                     .build();
+
         } catch (IOException e) {
             System.err.println("Error al avanzar seguimiento en Flowable: " + e.getMessage());
+
             return Response.status(502)
                     .entity(Map.of("mensaje", "No se pudo avanzar el seguimiento en Flowable."))
                     .build();

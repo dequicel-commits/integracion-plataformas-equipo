@@ -180,7 +180,7 @@ public class App {
                 Map<String, Object> payload = new LinkedHashMap<>();
                 payload.put("clienteNombre", leerTexto(vars, "clienteNombre", "Camila Rojas"));
                 payload.put("clienteTelefono", leerTexto(vars, "clienteTelefono", "+56987654321"));
-                payload.put("clienteCorreo", leerTexto(vars, "clienteCorreo", null));    
+                payload.put("clienteCorreo", leerTexto(vars, "clienteCorreo", null));
                 payload.put("clienteCanalContacto", leerTexto(vars, "clienteCanalContacto", "Instagram"));
                 payload.put("clienteFechaConsulta",
                         leerTexto(vars, "clienteFechaConsulta", LocalDate.now().toString()));
@@ -296,7 +296,8 @@ public class App {
 
                 int clienteId = leerEntero(vars, "clienteId", 0);
                 if (clienteId <= 0) {
-                    clienteId = obtenerUltimoClienteId(clienteHttp, mapper);
+                    throw new IllegalArgumentException(
+                            "El seguimiento requiere un clienteId valido");
                 }
 
                 String estadoPorDefecto = compraRealizada ? "Compra realizada" : "Sin compra";
