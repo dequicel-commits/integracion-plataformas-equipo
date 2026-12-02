@@ -22,3 +22,40 @@ Las credenciales se ingresan durante la ejecución y la
 contraseña permanece oculta en la consola.
 
 [Evidencia del inicio automático](INT-Inicio-Automatico-Completo.png)
+
+## Correcciones del seguimiento comercial
+
+**Fecha:** 2 de diciembre de 2026.
+
+A partir de las incidencias detectadas durante las pruebas QA,
+se incorporaron nuevas validaciones en el servicio Jakarta REST
+y una protección adicional en el Worker 2.
+
+Las correcciones realizadas fueron:
+
+- Validación obligatoria de la decisión de compra.
+- Validación del cliente asociado al proceso BPMN.
+- Eliminación del cliente por defecto en el Worker 2.
+- Mejora de los mensajes de error para la emprendedora.
+
+### Resultados de las pruebas de integración
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| Seguimiento sin decisión de compra | HTTP 400 | [Ver captura](INT-Validacion-Compra-Obligatoria.png) |
+| Seguimiento con ID de otro cliente | HTTP 400 | [Ver captura](INT-Validacion-Cliente-Incorrecto.png) |
+| Verificación de los estados de los clientes | Sin modificaciones | [Ver captura](INT-Validacion-Clientes-Sin-Cambios.png) |
+| Seguimiento con compra y sin compra | Correcto | [Ver captura](INT-Validacion-Ambas-Rutas.png) |
+
+Ambos componentes Java fueron compilados correctamente,
+sin errores ni fallos en las pruebas automatizadas existentes.
+
+Las pruebas de integración permitieron comprobar que las
+solicitudes incorrectas son rechazadas sin modificar los
+estados de los clientes y que las dos rutas del seguimiento
+comercial continúan funcionando correctamente.
+
+Las correcciones se encuentran incorporadas en la rama main,
+mediante el commit 2e2ed2f.
+
+Queda pendiente la validación independiente del Tester.
