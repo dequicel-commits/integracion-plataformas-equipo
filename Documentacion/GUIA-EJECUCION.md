@@ -416,6 +416,26 @@ El panel de la emprendedora permite acceder a tres secciones:
 
 El Worker 2 solicita la actualización del estado comercial del cliente y permite que el proceso BPMN continúe por la ruta correspondiente.
 
+#### Validaciones del seguimiento comercial
+
+El sistema incorpora controles para proteger la información
+comercial de los clientes:
+
+- Es obligatorio indicar si el cliente realizó una compra.
+- El cliente debe corresponder al proceso BPMN asociado.
+- El Worker 2 requiere un identificador de cliente válido.
+- Las solicitudes incorrectas se rechazan sin modificar
+  los estados comerciales de los clientes.
+
+Cuando los datos ingresados no son válidos, el servicio
+responde con HTTP 400 y un mensaje comprensible.
+
+Durante las pruebas de integración del 2 de diciembre de 2026
+se verificaron ambas validaciones y el funcionamiento normal
+de las rutas con compra y sin compra.
+
+[Ver evidencias de las validaciones](../Evidencias/Integracion/Entrega-4/README.md)
+
 ### 10.4. Gestión de promociones
 
 Desde el panel de gestión, seleccionar Gestionar promociones.
