@@ -1,3 +1,5 @@
+> Actualización de cierre, 1 de diciembre de 2026: [pruebas manuales del 30 de noviembre](Prueba2026-11-30/README.md) y [QA-09 ejecutada por Lautaro en Windows Sandbox](Prueba2026-11-30/QA-09-Instalacion-Windows-Sandbox.md). Este informe conserva el estado de la ronda del 25 de noviembre; sus menciones a pendientes corresponden a esa fecha.
+
 > Revisión posterior: [pruebas comerciales del 29 de noviembre de 2026](Revision-2026-11-29/README.md), sobre el commit `31831100`. Este archivo conserva los resultados del 25 de noviembre.
 
 # Informe de pruebas QA - Avance de Entrega 4

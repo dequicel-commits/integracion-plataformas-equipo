@@ -14,4 +14,4 @@ MAN-12;Alergia marcada con y sin descripción;Aprobada;Con I, el detalle vacío 
 MAN-13;Consulta sin clientes elegibles;Aprobada;Navidad/Otra mascota/Grande devolvió cero y dejó el botón de inicio inhabilitado.;Captura 28
 MAN-14;Tarea de otro cliente;Aprobada;Ejecuté el script en PowerShell. La salida indicó HTTP 409 y clientes y promociones sin cambios.;Captura 29 y Registros/20261130-162538-tarea-ajena.json
 MAN-15;Recorrido completo del seguimiento comercial;No repetida en esta ronda;Esta ronda se centra en las campañas.;
-QA-09;Instalación en otro computador o entorno;Pendiente;El reinicio local no reemplaza la prueba de instalación.;
+QA-09;Instalación en otro computador o entorno;Aprobada según reporte de Lautaro;"Lautaro informó instalación desde cero en Windows Sandbox, creación de bases y registro visible en Seguimiento comercial. Confirmó nuevamente el inicio actualizado el 1 de diciembre. Respaldo escrito; no se adjuntan capturas de esa sesión.";QA-09-Instalacion-Windows-Sandbox.md

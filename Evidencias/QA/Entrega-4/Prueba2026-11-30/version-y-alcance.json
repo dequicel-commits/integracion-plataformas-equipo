@@ -6,7 +6,17 @@
   "alcance": "Acciones manuales en los formularios y listados; consulta de la API de clientes desde el navegador; detención y reinicio de componentes; ejecución en PowerShell de la prueba de tarea ajena.",
   "evidencias": "24 capturas aportadas durante las pruebas y el registro del script ejecutado en PowerShell.",
   "persistencia": "Resultado visible al recuperar el listado y continuar el seguimiento después del reinicio local.",
-  "qa09Realizada": false,
+  "qa09Realizada": true,
   "seguimientoComercialRepetido": false,
-  "basesYCredencialesIncluidas": false
+  "basesYCredencialesIncluidas": false,
+  "qa09Ejecutor": "Lautaro Salinas",
+  "qa09Estado": "Aprobada según reporte de Lautaro",
+  "qa09Fecha": "2026-11-30",
+  "qa09ReconfirmacionInicio": "2026-12-01",
+  "qa09Fuente": "Confirmaciones escritas del ejecutor en el grupo del equipo.",
+  "qa09Documento": "QA-09-Instalacion-Windows-Sandbox.md",
+  "qa09CapturasAdjuntas": false,
+  "qa09CommitInstalado": null,
+  "repositorioRevisadoParaCierre": "e937069e5e6832e1922b9fb11ad8de4b23687df5",
+  "fechaActualizacionQA": "2026-12-01"
 }

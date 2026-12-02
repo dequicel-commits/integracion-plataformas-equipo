@@ -132,13 +132,18 @@
     },
     {
       "archivo": "MATRIZ-RONDA-MANUAL.csv",
-      "sha256": "b46e090c3b73e8dad31201ca4f04b4b48abb1f062d8c705352440b95c463afeb",
-      "bytes": 2579
+      "sha256": "9b46a56a32071dc1898cb37c83644946fa3d30680e81a28be6bd1215a947d1e7",
+      "bytes": 2829
+    },
+    {
+      "archivo": "QA-09-Instalacion-Windows-Sandbox.md",
+      "sha256": "aa94d9eba9c99d9c8aa165a9332361692b9821764e38aa26207feeccc4c1980d",
+      "bytes": 3192
     },
     {
       "archivo": "README.md",
-      "sha256": "9dd71d905e900f9e5a1707e2c1ee5de4ad6a0181f6ac0f195f21b399e675ddcf",
-      "bytes": 7258
+      "sha256": "f73fc0a19bacf7e1dfbbeb4e3c83a6d52c5b1c8f6e7102ea80f24c7599c8f849",
+      "bytes": 7900
     },
     {
       "archivo": "Registros/20261130-162538-tarea-ajena.json",
@@ -147,8 +152,10 @@
     },
     {
       "archivo": "version-y-alcance.json",
-      "sha256": "c39fe627ddca03e5a528bd6660eed030473cfe9b04595c9dda48f41fa13a83b5",
-      "bytes": 757
+      "sha256": "25258d48d1f46ce82a6153399348570f0e6ba6837c56040c6e5e58c94c4a8745",
+      "bytes": 1252
     }
-  ]
+  ],
+  "fechaActualizacion": "2026-12-01",
+  "notaActualizacion": "Cierre documental de QA-09 según reporte de Lautaro; capturas manuales del 30 de noviembre conservadas."
 }

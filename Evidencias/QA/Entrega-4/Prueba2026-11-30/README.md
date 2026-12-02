@@ -112,4 +112,10 @@ La [matriz de pruebas](MATRIZ-RONDA-MANUAL.csv) indica el resultado y la captura
 
 Esta ronda cubre el seguimiento de campañas. No repetí aquí el recorrido completo del seguimiento comercial.
 
-Queda pendiente **QA-09: instalar y completar un recorrido en otro computador o entorno de destino**. El reinicio local mostrado en estas capturas no reemplaza esa prueba.
+## Actualización de QA-09 · 1 de diciembre de 2026
+
+Lautaro confirmó la instalación desde cero en Windows Sandbox el 30 de noviembre: inició los componentes, se crearon las bases y registró un cliente que apareció en Seguimiento comercial. El 1 de diciembre volvió a confirmar el funcionamiento del inicio automático actualizado.
+
+Incorporé ese resultado a la matriz como «Aprobada según reporte de Lautaro». La instalación fue ejecutada por él; mis pruebas manuales del 30 de noviembre se mantienen con su alcance original.
+
+El [cierre de QA-09](QA-09-Instalacion-Windows-Sandbox.md) recoge las confirmaciones, el entorno y el alcance informado. No se adjuntan capturas ni logs de esa sesión de Sandbox en el ZIP recibido. Las tareas de preparación y entrega del video se gestionan por separado.

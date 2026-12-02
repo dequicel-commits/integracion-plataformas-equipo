@@ -1,3 +1,5 @@
+> Actualización de cierre, 1 de diciembre de 2026: las comprobaciones posteriores están en [la ronda manual del 30 de noviembre](../Prueba2026-11-30/README.md) y [el cierre de QA-09, ejecutada por Lautaro](../Prueba2026-11-30/QA-09-Instalacion-Windows-Sandbox.md). Este documento conserva el resultado y los pendientes que existían el 29 de noviembre.
+
 # Revisión funcional del 29 de noviembre de 2026
 
 **Proyecto:** Peluditos Pet Chile  
