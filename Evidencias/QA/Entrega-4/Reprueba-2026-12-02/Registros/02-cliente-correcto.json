@@ -1,0 +1,110 @@
+﻿{
+    "prueba":  "ID DE OTRO CLIENTE RECHAZADO",
+    "version":  "06eb2a15cc9663e31354b943e039cb7cf791621c",
+    "fecha":  "2026-12-02T12:48:01.9281882-03:00",
+    "ruta":  "/api/consultas/9e8fc3da-ee67-11f1-877e-0a002700000a/seguimiento",
+    "solicitud":  "{\"clienteId\":2,\"compraRealizada\":false}",
+    "http":  400,
+    "respuesta":  {
+                      "mensaje":  "El cliente seleccionado no corresponde a esta consulta."
+                  },
+    "antes":  {
+                  "a":  {
+                            "CLIENTE_ID":  1,
+                            "CLIENTE_NOMBRE":  "QA CIERRE A",
+                            "CLIENTE_TELEFONO":  "+56900000801",
+                            "CLIENTE_CORREO":  null,
+                            "CLIENTE_CANAL_CONTACTO":  "WhatsApp",
+                            "CLIENTE_FECHA_CONSULTA":  "2026-12-02",
+                            "CLIENTE_CONSULTA_REALIZADA":  "Reprueba final del seguimiento comercial",
+                            "CLIENTE_ESTADO_COMPRA":  "En seguimiento",
+                            "CLIENTE_AUTORIZA":  false,
+                            "CLIENTE_OBSERVACIONES":  "Consulta registrada en Peluditos",
+                            "FLOWABLE_CASO_ID":  "9e8fc3da-ee67-11f1-877e-0a002700000a",
+                            "MASCOTA_ID":  1,
+                            "MASCOTA_NOMBRE":  "Mascota Cierre A",
+                            "MASCOTA_CUMPLEANO":  null,
+                            "MASCOTA_TIENE_ALERGIA":  false,
+                            "MASCOTA_ALERGIAS":  null,
+                            "MASCOTA_ESPECIE":  "Perro",
+                            "MASCOTA_TAMANO":  "Pequeno"
+                        },
+                  "b":  {
+                            "CLIENTE_ID":  2,
+                            "CLIENTE_NOMBRE":  "QA CIERRE B",
+                            "CLIENTE_TELEFONO":  "+56900000802",
+                            "CLIENTE_CORREO":  null,
+                            "CLIENTE_CANAL_CONTACTO":  "WhatsApp",
+                            "CLIENTE_FECHA_CONSULTA":  "2026-12-02",
+                            "CLIENTE_CONSULTA_REALIZADA":  "Reprueba final del seguimiento comercial",
+                            "CLIENTE_ESTADO_COMPRA":  "En seguimiento",
+                            "CLIENTE_AUTORIZA":  false,
+                            "CLIENTE_OBSERVACIONES":  "Consulta registrada en Peluditos",
+                            "FLOWABLE_CASO_ID":  "9f4e320e-ee67-11f1-877e-0a002700000a",
+                            "MASCOTA_ID":  2,
+                            "MASCOTA_NOMBRE":  "Mascota Cierre B",
+                            "MASCOTA_CUMPLEANO":  null,
+                            "MASCOTA_TIENE_ALERGIA":  false,
+                            "MASCOTA_ALERGIAS":  null,
+                            "MASCOTA_ESPECIE":  "Perro",
+                            "MASCOTA_TAMANO":  "Pequeno"
+                        },
+                  "tareasA":  [
+                                  "9f36162c-ee67-11f1-877e-0a002700000a"
+                              ],
+                  "tareasB":  [
+                                  "a074d7f0-ee67-11f1-877e-0a002700000a"
+                              ]
+              },
+    "despues":  {
+                    "a":  {
+                              "CLIENTE_ID":  1,
+                              "CLIENTE_NOMBRE":  "QA CIERRE A",
+                              "CLIENTE_TELEFONO":  "+56900000801",
+                              "CLIENTE_CORREO":  null,
+                              "CLIENTE_CANAL_CONTACTO":  "WhatsApp",
+                              "CLIENTE_FECHA_CONSULTA":  "2026-12-02",
+                              "CLIENTE_CONSULTA_REALIZADA":  "Reprueba final del seguimiento comercial",
+                              "CLIENTE_ESTADO_COMPRA":  "En seguimiento",
+                              "CLIENTE_AUTORIZA":  false,
+                              "CLIENTE_OBSERVACIONES":  "Consulta registrada en Peluditos",
+                              "FLOWABLE_CASO_ID":  "9e8fc3da-ee67-11f1-877e-0a002700000a",
+                              "MASCOTA_ID":  1,
+                              "MASCOTA_NOMBRE":  "Mascota Cierre A",
+                              "MASCOTA_CUMPLEANO":  null,
+                              "MASCOTA_TIENE_ALERGIA":  false,
+                              "MASCOTA_ALERGIAS":  null,
+                              "MASCOTA_ESPECIE":  "Perro",
+                              "MASCOTA_TAMANO":  "Pequeno"
+                          },
+                    "b":  {
+                              "CLIENTE_ID":  2,
+                              "CLIENTE_NOMBRE":  "QA CIERRE B",
+                              "CLIENTE_TELEFONO":  "+56900000802",
+                              "CLIENTE_CORREO":  null,
+                              "CLIENTE_CANAL_CONTACTO":  "WhatsApp",
+                              "CLIENTE_FECHA_CONSULTA":  "2026-12-02",
+                              "CLIENTE_CONSULTA_REALIZADA":  "Reprueba final del seguimiento comercial",
+                              "CLIENTE_ESTADO_COMPRA":  "En seguimiento",
+                              "CLIENTE_AUTORIZA":  false,
+                              "CLIENTE_OBSERVACIONES":  "Consulta registrada en Peluditos",
+                              "FLOWABLE_CASO_ID":  "9f4e320e-ee67-11f1-877e-0a002700000a",
+                              "MASCOTA_ID":  2,
+                              "MASCOTA_NOMBRE":  "Mascota Cierre B",
+                              "MASCOTA_CUMPLEANO":  null,
+                              "MASCOTA_TIENE_ALERGIA":  false,
+                              "MASCOTA_ALERGIAS":  null,
+                              "MASCOTA_ESPECIE":  "Perro",
+                              "MASCOTA_TAMANO":  "Pequeno"
+                          },
+                    "tareasA":  [
+                                    "9f36162c-ee67-11f1-877e-0a002700000a"
+                                ],
+                    "tareasB":  [
+                                    "a074d7f0-ee67-11f1-877e-0a002700000a"
+                                ]
+                },
+    "sinCambios":  true,
+    "aprobada":  true,
+    "archivo":  "02-cliente-correcto.json"
+}

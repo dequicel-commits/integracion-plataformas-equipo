@@ -1,0 +1,57 @@
+{
+  "fecha": "2026-12-02",
+  "responsable": "Felipe Quicel",
+  "versionProbada": "06eb2a15cc9663e31354b943e039cb7cf791621c",
+  "archivos": [
+    {
+      "archivo": "Capturas/01-decision-obligatoria.PNG",
+      "sha256": "c7a169c9e4f185fd92d6a60513a66645ec226fb13d9cb8a58eb275dff0809b27",
+      "bytes": 25301
+    },
+    {
+      "archivo": "Capturas/02-cliente-correcto.PNG",
+      "sha256": "201a72d3e5b0114ed70e4fa6e12b261320f7ac9138d97be2ad50bc21affc4d1a",
+      "bytes": 26990
+    },
+    {
+      "archivo": "Capturas/03-recorridos-validos.png",
+      "sha256": "e09f169b063dfbf2d708db42094eacbc24f90d40b0ce7dd7bf9555fe445c92cd",
+      "bytes": 52871
+    },
+    {
+      "archivo": "README.md",
+      "sha256": "a24669d49a62d9a217db9f5e437b9cd179f3042531006900bb45c0c97cbefc0e",
+      "bytes": 3331
+    },
+    {
+      "archivo": "Registros/01-decision-obligatoria.json",
+      "sha256": "98777b5c04a847383473bdf9a68b83531cb8b40d42ba68bdfc2a6e9e4cd9b6de",
+      "bytes": 6228
+    },
+    {
+      "archivo": "Registros/02-cliente-correcto.json",
+      "sha256": "182ad0ff79990315a37279ad78cd41beb510a963f9a1848278978d0dc515dd1e",
+      "bytes": 6270
+    },
+    {
+      "archivo": "Registros/03-ruta-con-compra.json",
+      "sha256": "793304c35297b3a97034974c9bb1250d376d40d5e9dda16198bce8882b7e66a5",
+      "bytes": 5395
+    },
+    {
+      "archivo": "Registros/04-ruta-sin-compra.json",
+      "sha256": "9f5c561f89aa325a3d4bd5f8ae7dfea471af0b6753e5394a4aeb2fd96190ec45",
+      "bytes": 5381
+    },
+    {
+      "archivo": "Registros/resumen-reprueba.json",
+      "sha256": "723b85a09f55e5f2b6246b1903b83e9bd76185b07eca718b8f0df168de768fac",
+      "bytes": 14227
+    },
+    {
+      "archivo": "version-y-alcance.json",
+      "sha256": "6e2a20507133faa50c57011e671a861a2e5381b90e5ad374f74eea28295e7258",
+      "bytes": 663
+    }
+  ]
+}

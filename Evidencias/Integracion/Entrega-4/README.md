@@ -58,4 +58,6 @@ comercial continúan funcionando correctamente.
 Las correcciones se encuentran incorporadas en la rama main,
 mediante el commit 2e2ed2f.
 
-Queda pendiente la validación independiente del Tester.
+El 2 de diciembre de 2026, Felipe completó la validación independiente sobre la versión `06eb2a15`: los dos casos inválidos devolvieron HTTP 400 sin cambiar clientes ni tareas; los recorridos válidos con compra y sin compra devolvieron HTTP 200 y finalizaron en Flowable.
+
+[Resultados, capturas y registros de la reprueba QA](../../QA/Entrega-4/Reprueba-2026-12-02/README.md).

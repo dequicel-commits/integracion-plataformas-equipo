@@ -1,0 +1,12 @@
+{
+  "fecha": "2026-12-02",
+  "responsable": "Felipe Quicel",
+  "versionProbada": "06eb2a15cc9663e31354b943e039cb7cf791621c",
+  "zipSha256": "42611f28674a0763e8a0a2972e8b448da87c67bcda6988602552950a5f444343",
+  "motor": "Flowable OSS 7.2.0 real",
+  "ejecucion": "Reprueba realizada por Felipe en PowerShell con datos ficticios; procesos reales y workers de la version corregida.",
+  "servicioPuerto": 17074,
+  "motorPuerto": 18082,
+  "alcance": "Decision de compra obligatoria, correspondencia del cliente con el caso, rechazo sin cambios y regresion de compra y sin compra. No se repitieron todas las pruebas anteriores.",
+  "resultado": "Aprobada"
+}
