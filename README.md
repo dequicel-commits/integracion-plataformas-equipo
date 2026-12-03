@@ -478,14 +478,14 @@ y contribuciones de los cuatro integrantes.
 Demostración del uso de la aplicación, registro de clientes
 y mascotas, seguimiento comercial y gestión de promociones.
 
-**Enlace:**
+**Enlace:** [Ver video tutorial para la emprendedora](https://drive.google.com/file/d/1nqybwXV0TOME9gx-tQZBTAluk7sanl-N/view?usp=sharing)
 
 ### Video tutorial de instalación
 
 Explicación de los requisitos, configuración, instalación
 y puesta en marcha del sistema en otro computador.
 
-**Enlace:**
+**Enlace:** [Ver video tutorial de instalación](https://drive.google.com/file/d/1K909hGpjmHnIGu6skrucKJhGflvdSFcY/view?usp=sharing)
 
 Los videos se encuentran organizados en la carpeta
 `Videos/Entrega-4/`.
