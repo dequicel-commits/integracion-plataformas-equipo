@@ -471,7 +471,7 @@ del proyecto.
 Presentación de la arquitectura, funcionamiento del sistema
 y contribuciones de los cuatro integrantes.
 
-**Enlace:**
+**Enlace:** [Ver video técnico del Grupo 3](https://drive.google.com/file/d/1C6DvYhOOW9Efd4K1dWSggqVYZz0cJZLa/view?usp=sharing)
 
 ### Video tutorial para la emprendedora
 
